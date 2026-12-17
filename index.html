@@ -1329,12 +1329,14 @@ const INAT_TAXON_IDS = {
     // 2. STATE & PERSISTENCE (SM-2 Inspired Spaced Repetition in localStorage)
     // -------------------------------------------------------------------------
     const STORAGE_KEY = 'arthropod_key_lab_srs_v1';
+    const SESSION_KEY = 'arthropod_key_lab_session_v1';
     const SCORE_STEPS = [100, 80, 60, 40, 25]; // 0, 1, 2, 3, 4 clues revealed
 
     let srsData = loadSRSData();
-    let sessionScore = 0;
-    let sessionStreak = 0;
-    let specimenCounter = 0;
+    const savedSession = loadSessionData();
+    let sessionScore = savedSession.score;
+    let sessionStreak = savedSession.streak;
+    let specimenCounter = savedSession.specimenCounter;
     let currentTaxon = null;
     let revealedClues = 0;
     let roundAnswered = false;
@@ -1347,7 +1349,7 @@ const INAT_TAXON_IDS = {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) return JSON.parse(raw);
       } catch (e) {
-        // Ignore storage read errors
+        console.warn('Could not read SRS data from localStorage:', e);
       }
       return {};
     }
@@ -1356,7 +1358,37 @@ const INAT_TAXON_IDS = {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(srsData));
       } catch (e) {
-        // Ignore quota errors
+        console.warn('Could not save SRS data to localStorage:', e);
+        showToast('Progress could not be saved (browser blocked localStorage).', 'warning');
+      }
+    }
+
+    function loadSessionData() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            score: Number(parsed.score) || 0,
+            streak: Number(parsed.streak) || 0,
+            specimenCounter: Number(parsed.specimenCounter) || 0
+          };
+        }
+      } catch (e) {
+        console.warn('Could not read session data from localStorage:', e);
+      }
+      return { score: 0, streak: 0, specimenCounter: 0 };
+    }
+
+    function saveSessionData() {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          score: sessionScore,
+          streak: sessionStreak,
+          specimenCounter: specimenCounter
+        }));
+      } catch (e) {
+        console.warn('Could not save session data to localStorage:', e);
       }
     }
 
@@ -1385,10 +1417,11 @@ const INAT_TAXON_IDS = {
         stats.nextReview = now + 60 * 1000; // 1 min / immediate queue
       }
       saveSRSData();
+      saveSessionData();
       updateHeaderStats();
     }
 
-   function getDueCount() {
+    function getDueCount() {
       const now = Date.now();
       return getVisibleOrders().filter(t => getTaxonStats(t.id).nextReview <= now).length;
     }
@@ -1397,6 +1430,7 @@ const INAT_TAXON_IDS = {
       document.getElementById('headerDueCount').textContent = getDueCount();
       document.getElementById('headerSessionScore').textContent = sessionScore;
       document.getElementById('drillStreak').textContent = sessionStreak;
+      saveSessionData();
     }
 
     // Utility: Non-blocking toast
@@ -2681,6 +2715,7 @@ document.getElementById('subphylumFilterSelect').addEventListener('change', () =
       document.getElementById('confirmResetYes').addEventListener('click', () => {
         srsData = {};
         saveSRSData();
+        localStorage.removeItem(SESSION_KEY);
         sessionScore = 0;
         sessionStreak = 0;
         lookalikeQueue = [];
