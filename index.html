@@ -1256,9 +1256,9 @@ const INAT_TAXON_IDS = {
       updateHeaderStats();
     }
 
-    function getDueCount() {
+   function getDueCount() {
       const now = Date.now();
-      return TAXA.filter(t => getTaxonStats(t.id).nextReview <= now).length;
+      return getAllTrackedOrders().filter(t => getTaxonStats(t.id).nextReview <= now).length;
     }
 
     function updateHeaderStats() {
@@ -1774,7 +1774,8 @@ const INAT_TAXON_IDS = {
       let mastered = 0;
       const now = Date.now();
 
-      const rows = TAXA.map(t => {
+      const allOrders = getAllTrackedOrders();
+      const rows = allOrders.map(t => {
         const s = getTaxonStats(t.id);
         totalAtt += s.attempts;
         totalCor += s.correct;
@@ -1787,7 +1788,7 @@ const INAT_TAXON_IDS = {
       document.getElementById('statTotalAttempts').textContent = totalAtt;
       document.getElementById('statOverallAccuracy').textContent = totalAtt ? `${Math.round((totalCor / totalAtt) * 100)}%` : '0%';
       document.getElementById('statDueNow').textContent = dueNow;
-      document.getElementById('statMastered').textContent = `${mastered} / ${TAXA.length}`;
+      document.getElementById('statMastered').textContent = `${mastered} / ${allOrders.length}`;
 
       const sortMode = document.getElementById('statsSortSelect').value;
       rows.sort((a, b) => {
@@ -1828,8 +1829,9 @@ const INAT_TAXON_IDS = {
 
     function renderTreeTab() {
       const container = document.getElementById('treeContainer');
+      const allOrders = getAllTrackedOrders();
       const grouped = {};
-      TAXA.forEach(t => {
+      allOrders.forEach(t => {
         if (!grouped[t.subphylum]) grouped[t.subphylum] = {};
         if (!grouped[t.subphylum][t.class]) grouped[t.subphylum][t.class] = [];
         grouped[t.subphylum][t.class].push(t);
@@ -1872,7 +1874,7 @@ const INAT_TAXON_IDS = {
       container.innerHTML = html;
       container.querySelectorAll('.tree-node').forEach(btn => {
         btn.addEventListener('click', () => {
-          const taxon = TAXA.find(t => t.id === btn.dataset.treeId);
+          const taxon = allOrders.find(t => t.id === btn.dataset.treeId);
           if (taxon) renderTreeDetail(taxon);
         });
       });
@@ -1906,9 +1908,9 @@ const INAT_TAXON_IDS = {
 
           <div>
             <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Progressive Clues</h4>
-            <ol class="space-y-1.5 text-xs sm:text-sm list-decimal list-inside text-slate-700 dark:text-slate-300">
-              ${t.clues.map(c => `<li>${c}</li>`).join('')}
-            </ol>
+            ${t.clues.length
+              ? `<ol class="space-y-1.5 text-xs sm:text-sm list-decimal list-inside text-slate-700 dark:text-slate-300">${t.clues.map(c => `<li>${c}</li>`).join('')}</ol>`
+              : `<p class="text-xs text-slate-400">No progressive diagnostic clues written for this order yet.</p>`}
           </div>
 
           <div>
@@ -2000,22 +2002,56 @@ const INAT_TAXON_IDS = {
 
    let ALL_ORDERS = [];
 
-    async function loadAllOrders() {
+   async function loadAllOrders() {
       try {
         const res = await fetch('./arthropod_orders.json');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         ALL_ORDERS = await res.json();
-        // Refresh Branch Recall dropdowns once full order list loads
-        const rankSel = document.getElementById('recallRankSelect');
-        if (rankSel) populateRecallParents(rankSel.value);
       } catch (err) {
         console.warn('Could not load arthropod_orders.json; falling back to 23 core taxa.', err);
         ALL_ORDERS = TAXA;
       }
+
+      const rankSel = document.getElementById('recallRankSelect');
+      if (rankSel) populateRecallParents(rankSel.value);
+      updateHeaderStats();
+
+      const statsPanel = document.getElementById('tab-stats');
+      if (statsPanel && !statsPanel.classList.contains('hidden')) renderStatsTab();
+
+      const treePanel = document.getElementById('tab-tree');
+      if (treePanel && !treePanel.classList.contains('hidden')) renderTreeTab();
     }
 
     function getOrderSource() {
       return ALL_ORDERS.length ? ALL_ORDERS : TAXA;
+    }
+
+    function getAllTrackedOrders() {
+      const seen = new Set(TAXA.map(t => t.order.toLowerCase()));
+      const merged = TAXA.map(t => ({ ...t, isCore: true }));
+
+      getOrderSource().forEach(o => {
+        if (!o || !o.order) return;
+        const key = o.order.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        merged.push({
+          id: `order_${key.replace(/[^a-z0-9]+/g, '_')}`,
+          scientificName: o.order,
+          commonName: o.commonName || o.order,
+          subphylum: o.subphylum || 'Unknown',
+          class: o.class || 'Unknown',
+          order: o.order,
+          inatId: o.inatId || null,
+          isCore: false,
+          clues: [],
+          keyTrait: 'Loaded from arthropod_orders.json. No diagnostic clues written yet.',
+          lookalikeIds: []
+        });
+      });
+
+      return merged;
     }
 
     function buildBranchMap(rank) {
@@ -2072,10 +2108,17 @@ const hintBtn = document.getElementById('recallHintBtn');
         }
       });
 
-      revealBtn.addEventListener('click', () => {
-        recallState.revealed = true;
-        renderRecallChips();
-      });
+     revealBtn.addEventListener('click', () => {
+     if (!recallState.revealed && recallState.rank === 'class') {
+       const missed = recallState.expected.filter(n => !recallState.found.has(n));
+       missed.forEach(name => {
+         const missedTaxon = getAllTrackedOrders().find(t => t.order.toLowerCase() === name.toLowerCase());
+         if (missedTaxon) updateSRS(missedTaxon.id, false);
+       });
+     }
+     recallState.revealed = true;
+     renderRecallChips();
+   });
 if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
       resetBtn.addEventListener('click', () => loadRecallPrompt(recallState.rank, recallState.parent));
 
@@ -2168,8 +2211,16 @@ if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
           status.textContent = `"${match}" is already listed.`;
         } else {
           recallState.found.add(match);
-          status.textContent = `Correct: ${match}`;
-          input.value = '';
+       const matchedTaxon = recallState.rank === 'class'
+         ? getAllTrackedOrders().find(t => t.order.toLowerCase() === match.toLowerCase())
+         : null;
+       if (matchedTaxon && !recallState.revealed) {
+         updateSRS(matchedTaxon.id, true);
+         status.textContent = `Correct: ${match} (SRS updated)`;
+       } else {
+         status.textContent = `Correct: ${match}`;
+       }
+       input.value = '';
         }
       } else {
         const unfound = recallState.expected.filter(name => !recallState.found.has(name));
