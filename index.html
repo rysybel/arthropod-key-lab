@@ -484,7 +484,11 @@ const INAT_TAXON_IDS = {
   "Solifugae": 47824,
   "Acari": 52788,
   "Pseudoscorpiones": 172373,
-  "Amblypygi": 49722,
+ "Amblypygi": 49722,
+  "Schizomida": 54730,
+  "Palpigradi": 129764,
+  "Thelyphonida": 48900,
+  "Ricinulei": 129765,
   "Scolopendromorpha": 53763,
   "Julida": 82535,
   "Isopoda": 48147,
@@ -647,6 +651,84 @@ const INAT_TAXON_IDS = {
         ]
       },
 
+{
+        id: 'schizomida',
+        scientificName: 'Schizomida',
+        commonName: 'Short-tailed Whip Scorpions',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Schizomida',
+        iNatTaxonName: 'Schizomida',
+        clues: [
+          'Small, pale to brownish arachnids lacking antennae and wings, with four pairs of legs.',
+          'Carapace is divided into three plates (propeltidium, mesopeltidium, metapeltidium).',
+          'First pair of legs is elongated and used as sensory feelers; pedipalps are raptorial.',
+          'Abdomen ends in a very short flagellum (3–4 segments in females, bulbous in males).'
+        ],
+        keyTrait: 'Divided carapace, whip-like sensory first legs, raptorial pedipalps, and a short posterior flagellum.',
+        lookalikeIds: [
+          { id: 'thelyphonida', contrastNote: 'Schizomida are much smaller with a short flagellum and a divided carapace; Thelyphonida are larger with a long multi-segmented whip tail.' },
+          { id: 'amblypygi', contrastNote: 'Amblypygi have no tail or flagellum and are strongly flattened.' }
+        ]
+      },
+      {
+        id: 'palpigradi',
+        scientificName: 'Palpigradi',
+        commonName: 'Microwhip Scorpions',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Palpigradi',
+        iNatTaxonName: 'Palpigradi',
+        clues: [
+          'Minute (usually under 3 mm), pale, eyeless arachnids living in damp soil or caves.',
+          'Carapace is divided into two plates between the third and fourth pairs of legs.',
+          'Pedipalps are leg-like and used for walking; first pair of legs is held forward as sensory organs.',
+          'Segmented abdomen terminates in a long, thin, multi-segmented bristle-bearing flagellum.'
+        ],
+        keyTrait: 'Tiny, eyeless soil/cave arachnid with a divided carapace and a long, bristled flagellum.',
+        lookalikeIds: [
+          { id: 'schizomida', contrastNote: 'Palpigradi are much smaller, eyeless, lack raptorial pedipalps, and have a long bristled flagellum.' }
+        ]
+      },
+      {
+        id: 'thelyphonida',
+        scientificName: 'Thelyphonida',
+        commonName: 'Vinegaroons / Whip Scorpions',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Thelyphonida',
+        iNatTaxonName: 'Thelyphonida',
+        clues: [
+          'Medium to large dark arachnids with no antennae, wings, or venom glands.',
+          'Pedipalps are massive, heavy, spiny raptorial pincers held in front of the body.',
+          'First pair of legs is thin, long, and antenniform, used strictly for sensing.',
+          'Abdomen ends in a long, slender, multi-segmented whip-like flagellum; sprays acetic acid in defense.'
+        ],
+        keyTrait: 'Heavy spiny pedipalps, sensory whip-like first legs, and a long multi-segmented whip tail (no stinger).',
+        lookalikeIds: [
+          { id: 'scorpiones', contrastNote: 'Thelyphonida have a thin non-stinging whip tail and spray vinegar-smelling acid; Scorpiones have a thick metasoma ending in a venomous stinger.' },
+          { id: 'amblypygi', contrastNote: 'Amblypygi lack any tail or flagellum.' }
+        ]
+      },
+      {
+        id: 'ricinulei',
+        scientificName: 'Ricinulei',
+        commonName: 'Hooded Tick-spiders',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Ricinulei',
+        iNatTaxonName: 'Ricinulei',
+        clues: [
+          'Small, thick-shelled, slow-moving arachnids with four pairs of legs and no eyes (or vestigial).',
+          'Prosoma and opisthosoma are joined by a coupling mechanism that can lock tightly together.',
+          'Third pair of legs in adult males is modified into a copulatory organ.',
+          'Bears a hinged anterior plate (cucullus) that folds down to cover the mouthparts and chelicerae.'
+        ],
+        keyTrait: 'Heavy-armored arachnid with a hinged front hood (cucullus) covering the mouthparts.',
+        lookalikeIds: [
+          { id: 'acari', contrastNote: 'Ricinulei have a hinged cucullus hood over the mouthparts and visible segmentation on the opisthosoma.' }
+        ]
+      },
       // MYRIAPODA
       {
         id: 'scolopendromorpha',
