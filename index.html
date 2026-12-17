@@ -96,6 +96,9 @@
           <button data-tab="tree" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
             Taxonomic Tree
           </button>
+<button type="button" data-tab="recall" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+  Branch Recall
+</button>
         </nav>
 
         <div class="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 dark:border-slate-700">
@@ -405,6 +408,66 @@
         </div>
       </div>
     </section>
+<!-- ==================== BRANCH RECALL TAB ==================== -->
+<section id="tab-recall" class="tab-panel hidden space-y-5">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h2 class="text-lg font-bold">Branch Recall: Name All Children</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Pick a starting rank, then list every branch directly beneath the shown parent taxon.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <select id="recallRankSelect" class="text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5">
+          <option value="phylum">Phylum -> Subphyla</option>
+          <option value="subphylum">Subphylum -> Classes</option>
+          <option value="class">Class -> Orders</option>
+          <option value="order">Order -> Families (starter set)</option>
+          <option value="family">Family -> Genera (starter set)</option>
+        </select>
+        <select id="recallParentSelect" class="text-xs font-mono rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5"></select>
+        <button id="recallRandomBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          Random
+        </button>
+      </div>
+    </div>
+
+    <div id="recallTargetBanner" class="mb-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></div>
+
+    <div id="recallWorkspace" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+        <span id="recallCountHint"></span>
+        <span>Press Enter or comma to add each guess</span>
+      </div>
+      <div class="flex gap-2">
+        <input id="recallGuessInput" type="text" placeholder="Type a child branch name and press Enter..."
+          class="flex-1 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button id="recallAddBtn" type="button" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition">
+          Add
+        </button>
+      </div>
+
+      <div id="recallFoundList" class="flex flex-wrap gap-2 pt-1"></div>
+      <div id="recallMissedList" class="flex flex-wrap gap-2 pt-1"></div>
+    </div>
+
+    <div class="mt-4 flex flex-wrap gap-2">
+      <button id="recallHintBtn" type="button" class="px-4 py-2 rounded-lg border border-emerald-500 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-sm font-medium transition">
+        Hint
+      </button>
+      <button id="recallRevealBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">
+        Reveal Missing
+      </button>
+      <button id="recallResetBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">
+        Clear & Retry
+      </button>
+    </div>
+
+    <div id="recallHintBox" class="hidden mt-3 p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm text-sky-900 dark:text-sky-200"></div>
+    <div id="recallStatusMsg" class="mt-3 text-xs font-mono text-slate-600 dark:text-slate-300"></div>
+  </div>
+</section>
 
   </main>
 
@@ -1756,8 +1819,325 @@ const INAT_TAXON_IDS = {
         </div>
       `;
     }
-
+// -------------------------------------------------------------------------
+    // 7B. BRANCH RECALL TAB (ONE-TO-MANY PARENT -> ALL CHILDREN)
     // -------------------------------------------------------------------------
+    // Phylum -> Subphylum -> Class -> Order are auto-built from your TAXA array.
+    // Edit or expand these starter arrays for Order -> Families and Family -> Genera.
+    const EXTRA_CHILDREN = {
+      order: {
+        Araneae:      ['Theridiidae', 'Lycosidae', 'Salticidae', 'Araneidae', 'Thomisidae'],
+        Scorpiones:   ['Buthidae', 'Vaejovidae', 'Scorpionidae'],
+        Coleoptera:   ['Carabidae', 'Tenebrionidae', 'Scarabaeidae', 'Curculionidae', 'Staphylinidae', 'Coccinellidae'],
+        Hymenoptera:  ['Formicidae', 'Apidae', 'Vespidae', 'Ichneumonidae'],
+        Diptera:      ['Muscidae', 'Culicidae', 'Drosophilidae', 'Syrphidae', 'Tipulidae'],
+        Lepidoptera:  ['Nymphalidae', 'Papilionidae', 'Noctuidae', 'Geometridae'],
+        Isopoda:      ['Armadillidiidae', 'Porcellionidae', 'Oniscidae'],
+        Amphipoda:    ['Crangonyctidae', 'Gammaridae', 'Talitridae']
+      },
+      family: {
+        Carabidae:       ['Carabus', 'Calosoma', 'Cicindela', 'Pseudanophthalmus'],
+        Theridiidae:     ['Latrodectus', 'Steatoda', 'Parasteatoda'],
+        Armadillidiidae: ['Armadillidium'],
+        Crangonyctidae:  ['Crangonyx', 'Stygobromus'],
+        Formicidae:      ['Camponotus', 'Solenopsis', 'Formica', 'Pogonomyrmex']
+      }
+    };
+
+    const CHILD_RANK_LABELS = {
+      phylum:    'Subphyla',
+      subphylum: 'Classes',
+      class:     'Orders',
+      order:     'Families',
+      family:    'Genera'
+    };
+
+   // Optional short hints for families and genera in EXTRA_CHILDREN.
+    const EXTRA_HINTS = {
+      Theridiidae: 'Comb-footed spiders (e.g., black widows).',
+      Lycosidae: 'Wolf spiders; hunt on the ground without webs.',
+      Salticidae: 'Jumping spiders; large forward-facing eyes.',
+      Araneidae: 'Orb-weaver spiders.',
+      Thomisidae: 'Crab spiders; often ambush on flowers.',
+      Buthidae: 'Thick-tailed scorpions (includes bark scorpions).',
+      Vaejovidae: 'Common North American scorpions.',
+      Scorpionidae: 'Burrowing/emperor-type scorpions.',
+      Carabidae: 'Ground beetles.',
+      Tenebrionidae: 'Darkling beetles.',
+      Scarabaeidae: 'Scarab beetles (lamellate antennae).',
+      Curculionidae: 'Weevils (snout beetles).',
+      Staphylinidae: 'Rove beetles (short elytra).',
+      Coccinellidae: 'Ladybugs / lady beetles.',
+      Formicidae: 'Ants.',
+      Apidae: 'Honey bees, bumble bees, and relatives.',
+      Vespidae: 'Paper wasps, yellowjackets, hornets.',
+      Ichneumonidae: 'Parasitoid ichneumon wasps.',
+      Muscidae: 'House flies and relatives.',
+      Culicidae: 'Mosquitoes.',
+      Drosophilidae: 'Pomace / fruit flies.',
+      Syrphidae: 'Hover flies / flower flies.',
+      Tipulidae: 'Crane flies.',
+      Nymphalidae: 'Brush-footed butterflies (e.g., monarchs).',
+      Papilionidae: 'Swallowtail butterflies.',
+      Noctuidae: 'Owlet moths.',
+      Geometridae: 'Inchworm moths.',
+      Armadillidiidae: 'Pillbugs / roly-polies (can roll into a ball).',
+      Porcellionidae: 'Sowbugs (flattened, cannot roll completely).',
+      Oniscidae: 'Shiny woodlice.',
+      Crangonyctidae: 'Freshwater/subterranean amphipods.',
+      Gammaridae: 'Common freshwater amphipods.',
+      Talitridae: 'Beach hoppers / landhoppers.',
+      Pseudanophthalmus: 'Eyeless cave carabid beetle genus.'
+    };
+
+    let recallState = {
+      rank: 'subphylum',
+      parent: '',
+      expected: [],
+      found: new Set(),
+      revealed: false,
+      hintIndex: 0
+    };
+
+    function buildBranchMap(rank) {
+      const map = {};
+      if (rank === 'phylum') {
+        map['Arthropoda'] = [...new Set(TAXA.map(t => t.subphylum))].sort();
+      } else if (rank === 'subphylum') {
+        TAXA.forEach(t => {
+          if (!map[t.subphylum]) map[t.subphylum] = new Set();
+          map[t.subphylum].add(t.class);
+        });
+        Object.keys(map).forEach(k => map[k] = [...map[k]].sort());
+      } else if (rank === 'class') {
+        TAXA.forEach(t => {
+          if (!map[t.class]) map[t.class] = new Set();
+          map[t.class].add(t.order);
+        });
+        Object.keys(map).forEach(k => map[k] = [...map[k]].sort());
+      } else if (rank === 'order') {
+        Object.assign(map, EXTRA_CHILDREN.order);
+      } else if (rank === 'family') {
+        Object.assign(map, EXTRA_CHILDREN.family);
+      }
+      return map;
+    }
+
+    function initRecallTab() {
+      const rankSel = document.getElementById('recallRankSelect');
+      const parentSel = document.getElementById('recallParentSelect');
+      const randomBtn = document.getElementById('recallRandomBtn');
+      const addBtn = document.getElementById('recallAddBtn');
+      const input = document.getElementById('recallGuessInput');
+      const revealBtn = document.getElementById('recallRevealBtn');
+const hintBtn = document.getElementById('recallHintBtn');
+      const resetBtn = document.getElementById('recallResetBtn');
+      if (!rankSel || !parentSel) return;
+
+      rankSel.addEventListener('change', () => populateRecallParents(rankSel.value));
+      parentSel.addEventListener('change', () => loadRecallPrompt(rankSel.value, parentSel.value));
+      randomBtn.addEventListener('click', () => {
+        const map = buildBranchMap(rankSel.value);
+        const keys = Object.keys(map);
+        const choice = keys[Math.floor(Math.random() * keys.length)];
+        parentSel.value = choice;
+        loadRecallPrompt(rankSel.value, choice);
+      });
+
+      addBtn.addEventListener('click', submitRecallGuess);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          submitRecallGuess();
+        }
+      });
+
+      revealBtn.addEventListener('click', () => {
+        recallState.revealed = true;
+        renderRecallChips();
+      });
+if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
+      resetBtn.addEventListener('click', () => loadRecallPrompt(recallState.rank, recallState.parent));
+
+      populateRecallParents(rankSel.value);
+    }
+
+    function populateRecallParents(rank) {
+      const parentSel = document.getElementById('recallParentSelect');
+      const map = buildBranchMap(rank);
+      const keys = Object.keys(map).sort();
+      parentSel.innerHTML = keys.map(k => `<option value="${k}">${k} (${map[k].length})</option>`).join('');
+      if (keys.length) loadRecallPrompt(rank, keys[0]);
+    }
+
+    function loadRecallPrompt(rank, parent) {
+      const map = buildBranchMap(rank);
+      recallState = {
+        rank,
+        parent,
+        expected: map[parent] || [],
+        found: new Set(),
+        revealed: false,
+        hintIndex: 0
+      };
+
+      const childLabel = CHILD_RANK_LABELS[rank];
+      document.getElementById('recallTargetBanner').innerHTML =
+        `<div class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">${rank}</div>` +
+        `<div class="text-lg font-bold">${parent} <span class="font-normal text-sm text-slate-500 dark:text-slate-400">-> name all ${childLabel.toLowerCase()}</span></div>`;
+
+      document.getElementById('recallGuessInput').value = '';
+      document.getElementById('recallStatusMsg').textContent = '';
+
+      const hintBox = document.getElementById('recallHintBox');
+      if (hintBox) {
+        hintBox.classList.add('hidden');
+        hintBox.textContent = '';
+      }
+      renderRecallChips();
+    }
+
+    function levenshteinDistance(a, b) {
+      const s = a.toLowerCase();
+      const t = b.toLowerCase();
+      const rows = s.length + 1;
+      const cols = t.length + 1;
+      const dp = Array.from({ length: rows }, () => new Array(cols).fill(0));
+
+      for (let i = 0; i < rows; i += 1) dp[i][0] = i;
+      for (let j = 0; j < cols; j += 1) dp[0][j] = j;
+
+      for (let i = 1; i < rows; i += 1) {
+        for (let j = 1; j < cols; j += 1) {
+          const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,      // deletion
+            dp[i][j - 1] + 1,      // insertion
+            dp[i - 1][j - 1] + cost // substitution
+          );
+        }
+      }
+      return dp[s.length][t.length];
+    }
+
+    function findClosestBranch(guess, candidates) {
+      let bestMatch = null;
+      let bestDist = Infinity;
+
+      for (const name of candidates) {
+        const dist = levenshteinDistance(guess, name);
+        // Allow 2 typos for shorter names, ~30% of length for longer taxonomic names.
+        const maxAllowed = Math.max(2, Math.floor(name.length * 0.3));
+        if (dist <= maxAllowed && dist < bestDist) {
+          bestDist = dist;
+          bestMatch = name;
+        }
+      }
+      return bestMatch;
+    }
+
+    function submitRecallGuess() {
+      const input = document.getElementById('recallGuessInput');
+      const raw = input.value.replace(/,/g, '').trim();
+      const status = document.getElementById('recallStatusMsg');
+      if (!raw) return;
+
+      const match = recallState.expected.find(name => name.toLowerCase() === raw.toLowerCase());
+      if (match) {
+        if (recallState.found.has(match)) {
+          status.textContent = `"${match}" is already listed.`;
+        } else {
+          recallState.found.add(match);
+          status.textContent = `Correct: ${match}`;
+          input.value = '';
+        }
+      } else {
+        const unfound = recallState.expected.filter(name => !recallState.found.has(name));
+        const suggestion = findClosestBranch(raw, unfound);
+        const alreadyFoundSuggestion = !suggestion ? findClosestBranch(raw, [...recallState.found]) : null;
+
+        if (suggestion) {
+          status.textContent = `"${raw}" not found. Did you mean "${suggestion}"? `;
+          const acceptBtn = document.createElement('button');
+          acceptBtn.type = 'button';
+          acceptBtn.textContent = `Use ${suggestion}`;
+          acceptBtn.className = 'ml-1 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold';
+          acceptBtn.addEventListener('click', () => {
+            input.value = suggestion;
+            submitRecallGuess();
+          });
+          status.appendChild(acceptBtn);
+        } else if (alreadyFoundSuggestion) {
+          status.textContent = `Close to "${alreadyFoundSuggestion}", which is already listed.`;
+        } else {
+          status.textContent = `"${raw}" is not in the expected list for ${recallState.parent}.`;
+        }
+      }
+      renderRecallChips();
+    }
+
+    function renderRecallChips() {
+      const total = recallState.expected.length;
+      const foundCount = recallState.found.size;
+      const childLabel = CHILD_RANK_LABELS[recallState.rank];
+
+      document.getElementById('recallCountHint').textContent =
+        `Found ${foundCount} of ${total} ${childLabel.toLowerCase()}`;
+
+      document.getElementById('recallFoundList').innerHTML = [...recallState.found].map(name =>
+        `<span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-xs font-mono font-semibold">✓ ${name}</span>`
+      ).join('');
+
+      const missedBox = document.getElementById('recallMissedList');
+      if (recallState.revealed) {
+        const missed = recallState.expected.filter(n => !recallState.found.has(n));
+        missedBox.innerHTML = missed.map(name =>
+          `<span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-xs font-mono">Missing: ${name}</span>`
+        ).join('');
+      } else {
+        missedBox.innerHTML = '';
+      }
+
+      if (foundCount === total && total > 0) {
+        document.getElementById('recallStatusMsg').textContent = `Complete: all ${total} ${childLabel.toLowerCase()} named for ${recallState.parent}.`;
+      }
+    }
+   function getBranchTraitHint(rank, name) {
+      if (rank === 'phylum') {
+        const match = TAXA.find(t => t.subphylum === name);
+        return match ? `Includes Class ${match.class} (e.g., ${match.commonName}).` : '';
+      }
+      if (rank === 'subphylum') {
+        const match = TAXA.find(t => t.class === name);
+        return match ? `Includes Order ${match.order} (e.g., ${match.commonName}).` : '';
+      }
+      if (rank === 'class') {
+        const match = TAXA.find(t => t.order === name);
+        return match ? `${match.commonName}. ${match.keyTrait}` : '';
+      }
+      return EXTRA_HINTS[name] || '';
+    }
+
+    function showRecallHint() {
+      const hintBox = document.getElementById('recallHintBox');
+      const missing = recallState.expected.filter(n => !recallState.found.has(n));
+      if (!missing.length) {
+        hintBox.classList.remove('hidden');
+        hintBox.textContent = 'All branches have already been found.';
+        return;
+      }
+
+      const target = missing[recallState.hintIndex % missing.length];
+      const traitHint = getBranchTraitHint(recallState.rank, target);
+      const letterHint = `Starts with "${target[0]}" (${target.length} letters).`;
+
+      hintBox.classList.remove('hidden');
+      hintBox.textContent = traitHint
+        ? `Hint (${(recallState.hintIndex % missing.length) + 1}/${missing.length} remaining): ${letterHint} ${traitHint}`
+        : `Hint (${(recallState.hintIndex % missing.length) + 1}/${missing.length} remaining): ${letterHint}`;
+
+      recallState.hintIndex += 1;
+    } // -------------------------------------------------------------------------
     // 8. INITIALIZATION
     // -------------------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
@@ -1826,6 +2206,7 @@ const INAT_TAXON_IDS = {
       });
 
       initContrastTab();
+      initRecallTab();
       startNewRound();
     });
   </script>
