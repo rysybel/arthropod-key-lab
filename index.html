@@ -446,6 +446,10 @@
         <button id="recallRandomBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
           Random
         </button>
+<label class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer select-none">
+          <input id="recallCommonNamesToggle" type="checkbox" class="rounded text-sky-600 focus:ring-sky-500" />
+          <span class="text-xs font-mono text-slate-700 dark:text-slate-200">Common names</span>
+        </label>
       </div>
     </div>
 
@@ -2112,7 +2116,45 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
 
       return merged;
     }
+function isCommonNamesOn() {
+      const recallToggle = document.getElementById('recallCommonNamesToggle');
+      if (recallToggle) return recallToggle.checked;
+      const drillToggle = document.getElementById('commonNamesToggle');
+      if (drillToggle) return drillToggle.checked;
+      return localStorage.getItem('arthropod_common_names') === 'true';
+    }
 
+    function getRecallDisplayName(rank, sciName) {
+      if (!isCommonNamesOn() || rank !== 'class') return sciName;
+      const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
+      const hasCommon = entry && entry.commonName && entry.commonName.toLowerCase() !== sciName.toLowerCase();
+      return hasCommon ? entry.commonName : sciName;
+    }
+
+    function getRecallAliasMap(rank, names) {
+      // Maps lowercase accepted input (scientific name OR common name) -> canonical scientific name
+      const aliasMap = new Map();
+      names.forEach(sciName => {
+        aliasMap.set(sciName.toLowerCase(), sciName);
+        if (rank === 'class') {
+          const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
+          if (entry && entry.commonName) {
+            aliasMap.set(entry.commonName.toLowerCase(), sciName);
+          }
+        }
+      });
+      return aliasMap;
+    }
+
+    function syncCommonNamesToggles(enabled) {
+      localStorage.setItem('arthropod_common_names', enabled ? 'true' : 'false');
+      const drillToggle = document.getElementById('commonNamesToggle');
+      const recallToggle = document.getElementById('recallCommonNamesToggle');
+      if (drillToggle) drillToggle.checked = enabled;
+      if (recallToggle) recallToggle.checked = enabled;
+      populateDropdowns(true);
+      if (recallState && recallState.expected.length) renderRecallChips();
+    }
     function buildBranchMap(rank) {
       const source = getVisibleOrders();
       const map = {};
@@ -2179,6 +2221,13 @@ const hintBtn = document.getElementById('recallHintBtn');
      renderRecallChips();
    });
 if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
+const recallCommonToggle = document.getElementById('recallCommonNamesToggle');
+      if (recallCommonToggle) {
+        recallCommonToggle.checked = localStorage.getItem('arthropod_common_names') === 'true';
+        recallCommonToggle.addEventListener('change', () => {
+          syncCommonNamesToggles(recallCommonToggle.checked);
+        });
+      }
       resetBtn.addEventListener('click', () => loadRecallPrompt(recallState.rank, recallState.parent));
 
       populateRecallParents(rankSel.value);
@@ -2258,33 +2307,46 @@ if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
       return bestMatch;
     }
 
-    function submitRecallGuess() {
+function submitRecallGuess() {
       const input = document.getElementById('recallGuessInput');
       const raw = input.value.replace(/,/g, '').trim();
       const status = document.getElementById('recallStatusMsg');
       if (!raw) return;
 
-      const match = recallState.expected.find(name => name.toLowerCase() === raw.toLowerCase());
+      const aliasMap = getRecallAliasMap(recallState.rank, recallState.expected);
+      const match = aliasMap.get(raw.toLowerCase()) || null;
+
       if (match) {
+        const display = getRecallDisplayName(recallState.rank, match);
         if (recallState.found.has(match)) {
-          status.textContent = `"${match}" is already listed.`;
+          status.textContent = `"${display}" is already listed.`;
         } else {
           recallState.found.add(match);
-       const matchedTaxon = recallState.rank === 'class'
-         ? getAllTrackedOrders().find(t => t.order.toLowerCase() === match.toLowerCase())
-         : null;
-       if (matchedTaxon && !recallState.revealed) {
-         updateSRS(matchedTaxon.id, true);
-         status.textContent = `Correct: ${match} (SRS updated)`;
-       } else {
-         status.textContent = `Correct: ${match}`;
-       }
-       input.value = '';
+          const matchedTaxon = recallState.rank === 'class'
+            ? getAllTrackedOrders().find(t => t.order.toLowerCase() === match.toLowerCase())
+            : null;
+          if (matchedTaxon && !recallState.revealed) {
+            updateSRS(matchedTaxon.id, true);
+            status.textContent = `Correct: ${display} (SRS updated)`;
+          } else {
+            status.textContent = `Correct: ${display}`;
+          }
+          input.value = '';
         }
       } else {
-        const unfound = recallState.expected.filter(name => !recallState.found.has(name));
-        const suggestion = findClosestBranch(raw, unfound);
-        const alreadyFoundSuggestion = !suggestion ? findClosestBranch(raw, [...recallState.found]) : null;
+        const unfoundSci = recallState.expected.filter(name => !recallState.found.has(name));
+        const unfoundCandidates = unfoundSci.flatMap(sci => {
+          const disp = getRecallDisplayName(recallState.rank, sci);
+          return disp !== sci ? [disp, sci] : [sci];
+        });
+
+        const foundCandidates = [...recallState.found].flatMap(sci => {
+          const disp = getRecallDisplayName(recallState.rank, sci);
+          return disp !== sci ? [disp, sci] : [sci];
+        });
+
+        const suggestion = findClosestBranch(raw, unfoundCandidates);
+        const alreadyFoundSuggestion = !suggestion ? findClosestBranch(raw, foundCandidates) : null;
 
         if (suggestion) {
           status.textContent = `"${raw}" not found. Did you mean "${suggestion}"? `;
@@ -2314,16 +2376,18 @@ if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
       document.getElementById('recallCountHint').textContent =
         `Found ${foundCount} of ${total} ${childLabel.toLowerCase()}`;
 
-      document.getElementById('recallFoundList').innerHTML = [...recallState.found].map(name =>
-        `<span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-xs font-mono font-semibold">✓ ${name}</span>`
-      ).join('');
+      document.getElementById('recallFoundList').innerHTML = [...recallState.found].map(name => {
+        const label = getRecallDisplayName(recallState.rank, name);
+        return `<span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-xs font-mono font-semibold">✓ ${label}</span>`;
+      }).join('');
 
       const missedBox = document.getElementById('recallMissedList');
       if (recallState.revealed) {
         const missed = recallState.expected.filter(n => !recallState.found.has(n));
-        missedBox.innerHTML = missed.map(name =>
-          `<span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-xs font-mono">Missing: ${name}</span>`
-        ).join('');
+        missedBox.innerHTML = missed.map(name => {
+          const label = getRecallDisplayName(recallState.rank, name);
+          return `<span class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-xs font-mono">Missing: ${label}</span>`;
+        }).join('');
       } else {
         missedBox.innerHTML = '';
       }
