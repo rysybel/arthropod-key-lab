@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arthropod Key Lab</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            paper: '#f8fafc',
+            ink: '#0f172a',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle lab-notebook grid background for light and dark themes */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-image: radial-gradient(rgba(100, 116, 139, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dark body {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    /* Smooth card transitions */
+    .clue-reveal {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar for clean tables */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Header & Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 dark:bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+            <!-- Minimal geometric arthropod SVG mark -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+              <ellipse cx="12" cy="13" rx="4" ry="6"></ellipse>
+              <circle cx="12" cy="5.5" r="2"></circle>
+              <path d="M8 10L4 8M16 10l4-2M8 13l-5 0M16 13l5 0M8 16l-4 2M16 16l4 2M10 4L8 2M14 4l2-2"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">Arthropod Key Lab</h1>
+            <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">Phylum Arthropoda • 23 Core Taxa</p>
+          </div>
+        </div>
+
+        <!-- Mobile theme toggle -->
+        <button id="themeToggleMobile" type="button" aria-label="Toggle color theme" class="md:hidden p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <span class="theme-icon text-sm font-mono">DARK</span>
+        </button>
+      </div>
+
+      <!-- Mode Tabs + Desktop Stats & Theme Toggle -->
+      <div class="flex flex-wrap items-center justify-between md:justify-end gap-2">
+        <nav id="modeNav" class="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80" aria-label="Application modes">
+          <button data-tab="drill" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+            Deduction Drill
+          </button>
+          <button data-tab="contrast" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            Lookalike Contrast
+          </button>
+          <button data-tab="stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            Stats & SRS
+          </button>
+          <button data-tab="tree" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            Taxonomic Tree
+          </button>
+        </nav>
+
+        <div class="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+          <div class="text-right font-mono text-[11px] leading-tight">
+            <div class="text-slate-500 dark:text-slate-400">DUE: <span id="headerDueCount" class="font-semibold text-amber-600 dark:text-amber-400">0</span></div>
+            <div class="text-slate-500 dark:text-slate-400">SCORE: <span id="headerSessionScore" class="font-semibold text-emerald-700 dark:text-emerald-400">0</span></div>
+          </div>
+          <button id="themeToggleDesktop" type="button" aria-label="Toggle color theme" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+            <span class="theme-icon">DARK</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Inline Notification Banner (No alert/confirm used) -->
+  <div id="toastBanner" class="hidden fixed bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ==================== TAB 1: DEDUCTION DRILL ==================== -->
+    <section id="tab-drill" class="tab-panel space-y-5">
+      <!-- Top Control Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 shadow-sm">
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="photoModeToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Live Photo (iNaturalist API)</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="expertModeToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Expert Free-Pick</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-3 font-mono text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            STREAK: <strong id="drillStreak" class="text-slate-900 dark:text-white">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300">
+            MAX PTS: <strong id="drillMaxPts">100</strong>
+          </span>
+          <span id="lookalikeQueueBadge" class="hidden px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300">
+            CONTRAST QUEUED
+          </span>
+        </div>
+      </div>
+
+      <!-- Specimen Workspace Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left Column: Specimen Card & Progressive Clues -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                  SPECIMEN #<span id="specimenNumber">001</span>
+                </span>
+                <span id="specimenSourceTag" class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  KEY MODE
+                </span>
+              </div>
+              <button id="nextPhotoBtn" type="button" class="hidden text-xs font-mono px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Next Photo
+              </button>
+            </div>
+
+            <!-- Live Photo Area -->
+            <div id="photoContainer" class="hidden mb-4">
+              <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+                <img id="specimenImg" src="" alt="Unlabeled arthropod specimen" class="hidden w-full h-full object-cover" />
+                <div id="photoStatus" class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">
+                  Loading research-grade photo from iNaturalist...
+                </div>
+              </div>
+              <p id="photoAttribution" class="mt-1.5 text-[11px] font-mono text-slate-400 dark:text-slate-500 truncate"></p>
+            </div>
+
+            <!-- Progressive Clues Header -->
+            <div class="flex items-center justify-between mb-2.5">
+              <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Reverse Dichotomous Key Clues</h2>
+              <button id="revealNextClueBtn" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition">
+                Reveal Next Clue
+              </button>
+            </div>
+
+            <!-- 4 Clue Slots -->
+            <div id="cluesList" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Step-Down Hierarchical Selection & Feedback -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Hierarchical Classification</h2>
+              <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Phylum: Arthropoda</span>
+            </div>
+
+            <form id="classificationForm" class="space-y-4">
+              <div>
+                <label for="selectSubphylum" class="block text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  1. Subphylum
+                </label>
+                <select id="selectSubphylum" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                  <option value="">Select Subphylum...</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="selectClass" class="block text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  2. Class
+                </label>
+                <select id="selectClass" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                  <option value="">Select Class...</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="selectOrder" class="block text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  3. Order
+                </label>
+                <select id="selectOrder" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                  <option value="">Select Order...</option>
+                </select>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                <button id="submitAnswerBtn" type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold shadow-sm transition">
+                  Submit Classification
+                </button>
+                <button id="nextSpecimenBtn" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-semibold shadow-sm hover:opacity-90 transition">
+                  Next Specimen
+                </button>
+                <button id="skipSpecimenBtn" type="button" class="py-2.5 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium transition">
+                  Skip
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Immediate Diagnostic Feedback Card -->
+          <div id="feedbackCard" class="hidden bg-white dark:bg-slate-900 border-2 rounded-2xl p-5 shadow-sm clue-reveal">
+            <!-- Populated dynamically on submit -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LOOKALIKE CONTRAST ==================== -->
+    <section id="tab-contrast" class="tab-panel hidden space-y-5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold tracking-tight">Lookalike Contrast Lab</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Practice discriminative contrast by isolating the exact diagnostic feature separating confusable taxa.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="contrastPairSelect" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium">
+              <!-- Populated by JS -->
+            </select>
+            <button id="randomPairBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-mono font-medium transition">
+              Random
+            </button>
+          </div>
+        </div>
+
+        <!-- Side-by-side Taxa Cards -->
+        <div id="contrastCards" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Diagnostic Difference Quiz -->
+        <div id="contrastQuizBox" class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Spot the Diagnostic Difference</span>
+            <span id="contrastQuizStatus" class="text-xs font-mono font-semibold"></span>
+          </div>
+          <p id="contrastQuizPrompt" class="text-sm font-semibold text-slate-900 dark:text-white"></p>
+          <div id="contrastQuizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+          <div id="contrastQuizFeedback" class="hidden text-xs sm:text-sm p-3 rounded-lg border"></div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="mt-5 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-700 font-mono text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                <th class="py-2 pr-4">Feature</th>
+                <th class="py-2 px-4" id="compHeaderA">Taxon A</th>
+                <th class="py-2 pl-4" id="compHeaderB">Taxon B</th>
+              </tr>
+            </thead>
+            <tbody id="contrastTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SPACED REPETITION & STATS ==================== -->
+    <section id="tab-stats" class="tab-panel hidden space-y-5">
+      <!-- Summary KPIs -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase">Total Attempts</div>
+          <div id="statTotalAttempts" class="text-2xl font-bold font-mono mt-1">0</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase">Overall Accuracy</div>
+          <div id="statOverallAccuracy" class="text-2xl font-bold font-mono mt-1 text-emerald-700 dark:text-emerald-400">0%</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase">Taxa Due Now</div>
+          <div id="statDueNow" class="text-2xl font-bold font-mono mt-1 text-amber-600 dark:text-amber-400">23</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 uppercase">Mastered (4+ Streak)</div>
+          <div id="statMastered" class="text-2xl font-bold font-mono mt-1 text-slate-900 dark:text-white">0 / 23</div>
+        </div>
+      </div>
+
+      <!-- Mastery Table -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold">Spaced Repetition Schedule & Mastery</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Expanding intervals: Miss -> 1 min | 1st hit -> 1d | 2nd -> 3d | 3rd -> 7d | 4th+ -> 21d.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="statsSortSelect" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1.5 text-xs font-mono">
+              <option value="due">Sort: Due First</option>
+              <option value="accuracy">Sort: Lowest Accuracy</option>
+              <option value="attempts">Sort: Most Attempts</option>
+              <option value="name">Sort: Scientific Name</option>
+            </select>
+            <button id="resetProgressBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-mono font-medium transition">
+              Reset Progress
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Reset Confirmation (replaces confirm()) -->
+        <div id="resetConfirmBar" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-medium text-rose-800 dark:text-rose-200">Clear all saved accuracy, streaks, and spaced-repetition intervals?</span>
+          <div class="flex gap-2">
+            <button id="confirmResetYes" type="button" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-700">Yes, Reset</button>
+            <button id="confirmResetNo" type="button" class="px-3 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-medium">Cancel</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-700 font-mono text-[11px] uppercase text-slate-500 dark:text-slate-400">
+                <th class="py-2 pr-3">Taxon</th>
+                <th class="py-2 px-3">Rank Path</th>
+                <th class="py-2 px-3 text-right">Attempts</th>
+                <th class="py-2 px-3 text-right">Accuracy</th>
+                <th class="py-2 px-3 text-right">Streak</th>
+                <th class="py-2 pl-3 text-right">Next Review</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TAXONOMIC TREE EXPLORER ==================== -->
+    <section id="tab-tree" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold">Arthropod Taxonomic Tree</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Click any branch to expand/collapse. Click an order to inspect its diagnostic traits.</p>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="expandAllTreeBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Expand</button>
+              <button id="collapseAllTreeBtn" type="button" class="text-[11px] font-mono px-2.5 py-1 rounded border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Collapse</button>
+            </div>
+          </div>
+
+          <div id="treeContainer" class="space-y-1 text-sm">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm lg:sticky lg:top-24">
+          <div id="treeDetailPane">
+            <div class="text-center py-10 text-slate-400 dark:text-slate-500 text-sm">
+              Select any Order node in the tree to view its 4 diagnostic clues, key trait, and common lookalikes.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-[11px] font-mono text-slate-400 dark:text-slate-500">
+    Arthropod Key Lab • Active Recall & Hierarchical Taxonomy Trainer • Data persisted locally in browser storage
+  </footer>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. CORE DATASET: 23 Arthropoda Taxa across 4 Extant Subphyla
+    // -------------------------------------------------------------------------
+    const TAXA = [
+      // CHELICERATA - Arachnida
+      {
+        id: 'araneae',
+        scientificName: 'Araneae',
+        commonName: 'Spiders',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Araneae',
+        iNatTaxonName: 'Araneae',
+        clues: [
+          'Two main body regions (prosoma and opisthosoma), lacking antennae and wings.',
+          'Four pairs of walking legs attached to the prosoma, plus one pair of leg-like pedipalps.',
+          'Prosoma and opisthosoma are joined by a narrow, pinched waist called a pedicel.',
+          'Opisthosoma bears silk-producing spinnerets at the rear and chelicerae contain venom glands.'
+        ],
+        keyTrait: 'Two distinct tagmata joined by a narrow pedicel, with posterior silk spinnerets and venom-injecting chelicerae.',
+        lookalikeIds: [
+          { id: 'opiliones', contrastNote: 'Spiders have a pinched waist (pedicel) and spinnerets; harvestmen have a broadly fused, oval body and a single pair of eyes on a tubercle.' },
+          { id: 'solifugae', contrastNote: 'Solifuges have massive forward-projecting chelicerae and lack a narrow pedicel or spinnerets.' }
+        ]
+      },
+      {
+        id: 'opiliones',
+        scientificName: 'Opiliones',
+        commonName: 'Harvestmen',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Opiliones',
+        iNatTaxonName: 'Opiliones',
+        clues: [
+          'Lacks antennae and wings; bears four pairs of walking legs, often extremely elongated.',
+          'Body appears as a single compact oval because prosoma and opisthosoma are broadly joined.',
+          'Typically possesses only a single pair of eyes mounted on a central raised tubercle (ocularium).',
+          'Completely lacks silk spinnerets and venom glands; breathes via tracheae rather than book lungs.'
+        ],
+        keyTrait: 'Broadly fused oval body with no pedicel, no silk or venom glands, and two eyes on a single central tubercle.',
+        lookalikeIds: [
+          { id: 'araneae', contrastNote: 'Harvestmen lack the pinched pedicel waist, spinnerets, and venom glands found in spiders.' },
+          { id: 'acari', contrastNote: 'Harvestmen show visible segmentation on the opisthosoma and have a central eye tubercle; mites/ticks are unsegmented and usually tiny.' }
+        ]
+      },
+      {
+        id: 'scorpiones',
+        scientificName: 'Scorpiones',
+        commonName: 'Scorpions',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Scorpiones',
+        iNatTaxonName: 'Scorpiones',
+        clues: [
+          'Two major body regions with no antennae, bearing four pairs of walking legs.',
+          'Pedipalps are enlarged into prominent grasping pincers (chelae) extending forward.',
+          'Ventral underside bears comb-like sensory organs called pectines behind the last legs.',
+          'Segmented tail-like metasoma arches upward and ends in a venomous stinger (telson).'
+        ],
+        keyTrait: 'Pincer-like pedipalps, ventral comb-like pectines, and a segmented tail ending in a venomous stinger.',
+        lookalikeIds: [
+          { id: 'pseudoscorpiones', contrastNote: 'Scorpions have a long segmented tail with a venomous stinger and ventral pectines; pseudoscorpions have a short, rounded abdomen with no tail.' },
+          { id: 'amblypygi', contrastNote: 'Scorpions have chelate pincers and a stinging tail; amblypygids have raptorial spiny pedipalps and whip-like first legs.' }
+        ]
+      },
+      {
+        id: 'solifugae',
+        scientificName: 'Solifugae',
+        commonName: 'Camel Spiders',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Solifugae',
+        iNatTaxonName: 'Solifugae',
+        clues: [
+          'No antennae or wings; appears to have five pairs of legs because pedipalps are long and leg-like.',
+          'Prosoma and opisthosoma are broadly joined without a narrow silk-bearing waist.',
+          'Ventral side of the fourth pair of legs carries distinctive racket-shaped sensory organs (malleoli).',
+          'Possesses enormous, two-segmented, forward-projecting chelicerae that form vertical jaws.'
+        ],
+        keyTrait: 'Massive two-segmented forward chelicerae, adhesive-tipped leg-like pedipalps, and malleoli on the fourth legs.',
+        lookalikeIds: [
+          { id: 'araneae', contrastNote: 'Solifuges lack venom glands, spinnerets, and a narrow pedicel, and have huge vertical-articulating chelicerae.' },
+          { id: 'scorpiones', contrastNote: 'Solifuges have no pincer pedipalps and no stinging tail.' }
+        ]
+      },
+      {
+        id: 'acari',
+        scientificName: 'Acari',
+        commonName: 'Mites and Ticks',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Acari',
+        iNatTaxonName: 'Acari',
+        clues: [
+          'Typically tiny to small arachnids with no antennae, no wings, and no visible body segmentation.',
+          'Adults have four pairs of legs, while newly hatched larvae possess only three pairs.',
+          'Prosoma and opisthosoma are completely fused into a single sac-like idiosoma.',
+          'Mouthparts are grouped anteriorly on a movable false-head structure called the gnathosoma.'
+        ],
+        keyTrait: 'Unsegmented, fused body (idiosoma) paired with a movable anterior mouthpart unit (gnathosoma); larvae have 6 legs.',
+        lookalikeIds: [
+          { id: 'opiliones', contrastNote: 'Acari have a movable gnathosoma, no abdominal segmentation, and lack the raised eye tubercle of Opiliones.' },
+          { id: 'araneae', contrastNote: 'Acari lack a pinched waist (pedicel) and spinnerets.' }
+        ]
+      },
+      {
+        id: 'pseudoscorpiones',
+        scientificName: 'Pseudoscorpiones',
+        commonName: 'Pseudoscorpions',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Pseudoscorpiones',
+        iNatTaxonName: 'Pseudoscorpiones',
+        clues: [
+          'Very small, flattened arachnids (usually under 8 mm) with four pairs of walking legs.',
+          'Dorsally segmented, broadly oval abdomen with no narrow pedicel waist.',
+          'Pedipalps are greatly enlarged into pincers that often house venom glands in their fingers.',
+          'Posterior abdomen terminates bluntly with no tail and no stinger; silk comes from chelicerae.'
+        ],
+        keyTrait: 'Miniature arachnid with pincer pedipalps containing venom glands, but completely lacking a tail, stinger, or pectines.',
+        lookalikeIds: [
+          { id: 'scorpiones', contrastNote: 'Pseudoscorpions completely lack a tail, stinger, and pectines, and are typically much smaller.' }
+        ]
+      },
+      {
+        id: 'amblypygi',
+        scientificName: 'Amblypygi',
+        commonName: 'Tailless Whip Scorpions',
+        subphylum: 'Chelicerata',
+        class: 'Arachnida',
+        order: 'Amblypygi',
+        iNatTaxonName: 'Amblypygi',
+        clues: [
+          'Dorsoventrally flattened body with a narrow constriction between prosoma and opisthosoma.',
+          'No antennae, no venom glands, and no tail or telson at the rear of the abdomen.',
+          'Pedipalps are modified into spiny, folding raptorial arms for capturing prey.',
+          'First pair of legs is extraordinarily elongated and segmented into whip-like sensory feelers.'
+        ],
+        keyTrait: 'Spiny raptorial pedipalps, antenniform whip-like first legs, and a flattened tailless abdomen.',
+        lookalikeIds: [
+          { id: 'araneae', contrastNote: 'Amblypygids have raptorial spiny pedipalps, whip-like first legs, and no spinnerets or venom.' },
+          { id: 'scorpiones', contrastNote: 'Amblypygids lack a stinging tail and pincer chelae.' }
+        ]
+      },
+
+      // MYRIAPODA
+      {
+        id: 'scolopendromorpha',
+        scientificName: 'Scolopendromorpha',
+        commonName: 'Centipedes',
+        subphylum: 'Myriapoda',
+        class: 'Chilopoda',
+        order: 'Scolopendromorpha',
+        iNatTaxonName: 'Scolopendromorpha',
+        clues: [
+          'Elongated, multi-segmented trunk with one pair of long, segmented antennae on the head.',
+          'Body is dorsoventrally flattened with legs splayed outward to the sides.',
+          'Each trunk segment bears strictly one pair of walking legs.',
+          'First pair of trunk appendages is modified into venomous claws called forcipules.'
+        ],
+        keyTrait: 'Flattened trunk with one pair of legs per segment and a pair of venomous forcipules behind the head.',
+        lookalikeIds: [
+          { id: 'julida', contrastNote: 'Centipedes have one pair of legs per segment, splayed legs, and venomous forcipules; millipedes have two pairs of legs per diplosegment and lack forcipules.' }
+        ]
+      },
+      {
+        id: 'julida',
+        scientificName: 'Julida',
+        commonName: 'Millipedes',
+        subphylum: 'Myriapoda',
+        class: 'Diplopoda',
+        order: 'Julida',
+        iNatTaxonName: 'Julida',
+        clues: [
+          'Elongated, many-segmented arthropod with one pair of short antennae on the head.',
+          'Trunk is cylindrical in cross-section and often coils defensively into a tight spiral.',
+          'Lacks venomous forcipules; feeds mainly on decaying plant matter.',
+          'Most apparent body segments are fused diplosegments bearing two pairs of legs each.'
+        ],
+        keyTrait: 'Cylindrical trunk composed of diplosegments carrying two pairs of legs per visible segment, with no forcipules.',
+        lookalikeIds: [
+          { id: 'scolopendromorpha', contrastNote: 'Millipedes carry two pairs of legs per diplosegment and lack venomous forcipules.' },
+          { id: 'isopoda', contrastNote: 'Pill-like millipedes have two pairs of legs per segment; isopods have only 7 pairs of legs total and flattened bodies.' }
+        ]
+      },
+
+      // CRUSTACEA (Malacostraca)
+      {
+        id: 'isopoda',
+        scientificName: 'Isopoda',
+        commonName: 'Isopods / Woodlice',
+        subphylum: 'Crustacea',
+        class: 'Malacostraca',
+        order: 'Isopoda',
+        iNatTaxonName: 'Isopoda',
+        clues: [
+          'Two pairs of antennae (though the first pair is typically minute and hard to see).',
+          'Body is dorsoventrally flattened and lacks a carapace covering the thorax.',
+          'Thorax bears seven pairs of similar walking legs (pereiopods).',
+          'Abdomen bears flattened appendages (pleopods) modified for gas exchange (gills or pseudotracheae).'
+        ],
+        keyTrait: 'Dorsoventrally flattened crustacean without a carapace, bearing 7 pairs of similar legs and respiratory pleopods.',
+        lookalikeIds: [
+          { id: 'julida', contrastNote: 'Isopods have exactly 7 pairs of legs and two pairs of antennae; millipedes have dozens of leg pairs (2 per diplosegment).' },
+          { id: 'amphipoda', contrastNote: 'Isopods are flattened top-to-bottom (dorsoventrally); amphipods are compressed side-to-side (laterally).' }
+        ]
+      },
+      {
+        id: 'decapoda',
+        scientificName: 'Decapoda',
+        commonName: 'Decapods (Crabs, Shrimp, Lobsters)',
+        subphylum: 'Crustacea',
+        class: 'Malacostraca',
+        order: 'Decapoda',
+        iNatTaxonName: 'Decapoda',
+        clues: [
+          'Two pairs of antennae and compound eyes typically mounted on movable stalks.',
+          'Head and thorax are fused under a large hardened dorsal carapace.',
+          'First three pairs of thoracic appendages act as mouthparts (maxillipeds).',
+          'Exactly five pairs of walking legs (10 legs total), with the first pair often enlarged into chelae.'
+        ],
+        keyTrait: 'Carapace covering the cephalothorax with 3 pairs of maxillipeds and 5 pairs of walking legs (10 legs total).',
+        lookalikeIds: [
+          { id: 'isopoda', contrastNote: 'Decapods have a carapace and 5 pairs of walking legs; isopods lack a carapace and have 7 pairs of legs.' }
+        ]
+      },
+      {
+        id: 'amphipoda',
+        scientificName: 'Amphipoda',
+        commonName: 'Amphipods / Scuds',
+        subphylum: 'Crustacea',
+        class: 'Malacostraca',
+        order: 'Amphipoda',
+        iNatTaxonName: 'Amphipoda',
+        clues: [
+          'Lacks a dorsal carapace; bears two pairs of conspicuous antennae and sessile compound eyes.',
+          'Body is distinctly compressed from side to side (laterally flattened) and curved.',
+          'Thorax bears seven pairs of legs divided into multiple shapes and orientations.',
+          'Abdomen carries pleopods for swimming and posteriorly directed uropods for jumping.'
+        ],
+        keyTrait: 'Laterally compressed crustacean without a carapace, featuring sessile eyes and varied thoracic leg types.',
+        lookalikeIds: [
+          { id: 'isopoda', contrastNote: 'Amphipods are compressed side-to-side (laterally); isopods are flattened top-to-bottom (dorsoventrally).' }
+        ]
+      },
+
+      // HEXAPODA - Entognatha
+      {
+        id: 'collembola',
+        scientificName: 'Collembola',
+        commonName: 'Springtails',
+        subphylum: 'Hexapoda',
+        class: 'Entognatha',
+        order: 'Collembola',
+        iNatTaxonName: 'Collembola',
+        clues: [
+          'Six legs, three body regions, and one pair of antennae; permanently wingless.',
+          'Mouthparts are internal (entognathous), recessed inside a pouch on the head.',
+          'Abdomen has at most six segments, bearing a ventral adhesive tube (collophore).',
+          'Most species carry a hinged springing organ (furcula) tucked under the abdomen.'
+        ],
+        keyTrait: 'Wingless entognathous hexapod with at most 6 abdominal segments, a ventral collophore, and usually a jumping furcula.',
+        lookalikeIds: [
+          { id: 'diplura', contrastNote: 'Collembola have 6 or fewer abdominal segments and a furcula; Diplura have 10 segments and two posterior cerci.' }
+        ]
+      },
+      {
+        id: 'diplura',
+        scientificName: 'Diplura',
+        commonName: 'Two-pronged Bristletails',
+        subphylum: 'Hexapoda',
+        class: 'Entognatha',
+        order: 'Diplura',
+        iNatTaxonName: 'Diplura',
+        clues: [
+          'Six legs, pale and elongated body, permanently wingless, and completely eyeless.',
+          'Mouthparts are recessed inside the head capsule (entognathous).',
+          'Antennae are long and bead-like (moniliform) with intrinsic musculature.',
+          'Abdomen has 10 segments terminating in two distinct tail appendages (cerci) shaped like filaments or forceps.'
+        ],
+        keyTrait: 'Eyeless, wingless entognathous hexapod with 10 abdominal segments and a pair of prominent cerci (no median filament).',
+        lookalikeIds: [
+          { id: 'collembola', contrastNote: 'Diplura have 10 abdominal segments and paired posterior cerci; Collembola have 6 or fewer segments and a furcula.' }
+        ]
+      },
+
+      // HEXAPODA - Insecta
+      {
+        id: 'coleoptera',
+        scientificName: 'Coleoptera',
+        commonName: 'Beetles',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Coleoptera',
+        iNatTaxonName: 'Coleoptera',
+        clues: [
+          'Three body regions, six legs, one pair of antennae, and external mouthparts.',
+          'Equipped with chewing mandibles; undergoes complete metamorphosis (holometabolous).',
+          'Hindwings are membranous and fold beneath the forewings when at rest.',
+          'Forewings are hardened, leathery sheaths (elytra) that meet in a straight line down the back.'
+        ],
+        keyTrait: 'Chewing mouthparts with hardened forewings (elytra) meeting in a straight dorsal suture.',
+        lookalikeIds: [
+          { id: 'hemiptera', contrastNote: 'Beetles have chewing mouthparts and hardened elytra meeting in a straight line; true bugs have piercing-sucking beaks and overlapping hemelytra.' },
+          { id: 'blattodea', contrastNote: 'Cockroaches have overlapping leathery tegmina and long hair-like antennae; beetles have a straight dorsal wing suture.' }
+        ]
+      },
+      {
+        id: 'diptera',
+        scientificName: 'Diptera',
+        commonName: 'True Flies',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Diptera',
+        iNatTaxonName: 'Diptera',
+        clues: [
+          'Three body regions, six legs, and usually large compound eyes with short or aristate antennae.',
+          'Mouthparts are modified for sponging, lapping, or piercing-sucking (never chewing).',
+          'Only one pair of functional membranous wings attached to the mesothorax.',
+          'Hindwings are reduced into small, club-shaped balancing organs called halteres.'
+        ],
+        keyTrait: 'Single pair of functional forewings with hindwings reduced to club-like balancing halteres.',
+        lookalikeIds: [
+          { id: 'hymenoptera', contrastNote: 'True flies have 1 pair of wings, halteres, and no constricted wasp-waist; bees/wasps have 2 pairs of wings coupled by hamuli.' }
+        ]
+      },
+      {
+        id: 'hymenoptera',
+        scientificName: 'Hymenoptera',
+        commonName: 'Ants, Bees, and Wasps',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Hymenoptera',
+        iNatTaxonName: 'Hymenoptera',
+        clues: [
+          'Three body regions, six legs, chewing or chewing-lapping mouthparts.',
+          'Possesses two pairs of membranous wings (when winged), with hindwings smaller than forewings.',
+          'Forewings and hindwings are linked together in flight by microscopic hooks called hamuli.',
+          'Most species have a narrow waist (petiole) between thorax and abdomen, and females possess a stinger or ovipositor.'
+        ],
+        keyTrait: 'Two pairs of membranous wings coupled by tiny hooks (hamuli), typically with a constricted petiole waist.',
+        lookalikeIds: [
+          { id: 'diptera', contrastNote: 'Hymenoptera have two pairs of wings (no halteres) and usually elbowed antennae or a constricted petiole waist.' }
+        ]
+      },
+      {
+        id: 'hemiptera',
+        scientificName: 'Hemiptera',
+        commonName: 'True Bugs',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Hemiptera',
+        iNatTaxonName: 'Hemiptera',
+        clues: [
+          'Three body regions, six legs, incomplete metamorphosis (hemimetabolous).',
+          'Forewings often have a thickened basal half and membranous tip (hemelytra) that overlap.',
+          'A triangular plate (scutellum) is typically prominent between the wing bases.',
+          'Mouthparts form a segmented, piercing-sucking beak (rostrum) tucked beneath the head.'
+        ],
+        keyTrait: 'Segmented piercing-sucking beak (rostrum) and overlapping wings (often half-hardened hemelytra) framing a triangular scutellum.',
+        lookalikeIds: [
+          { id: 'coleoptera', contrastNote: 'True bugs have a piercing-sucking rostrum and overlapping wing tips; beetles have chewing mandibles and a straight wing suture.' }
+        ]
+      },
+      {
+        id: 'lepidoptera',
+        scientificName: 'Lepidoptera',
+        commonName: 'Butterflies and Moths',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Lepidoptera',
+        iNatTaxonName: 'Lepidoptera',
+        clues: [
+          'Three body regions, six legs, and complete metamorphosis (caterpillar larva).',
+          'Adults have two pairs of large membranous wings.',
+          'Mouthparts are usually modified into a coiled siphoning tube (proboscis) for nectar.',
+          'Wings and body are densely covered in microscopic overlapping flattened scales.'
+        ],
+        keyTrait: 'Wings covered in microscopic overlapping scales and mouthparts typically forming a coiled siphoning proboscis.',
+        lookalikeIds: [
+          { id: 'trichoptera', contrastNote: 'Lepidoptera wings are covered in scales and have a coiled proboscis; caddisflies have hairy wings and reduced mouthparts.' }
+        ]
+      },
+      {
+        id: 'odonata',
+        scientificName: 'Odonata',
+        commonName: 'Dragonflies and Damselflies',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Odonata',
+        iNatTaxonName: 'Odonata',
+        clues: [
+          'Three body regions with an elongated, slender abdomen and forward-tilted spiny legs.',
+          'Head features huge compound eyes and tiny, bristle-like antennae.',
+          'Two pairs of long, heavily veined wings with a pigmented spot (pterostigma) near the tip.',
+          'Cannot fold wings flat over the abdomen; each wing base is controlled independently.'
+        ],
+        keyTrait: 'Enormous eyes, bristle-like antennae, and two pairs of densely veined wings with a nodus that cannot fold flat over the back.',
+        lookalikeIds: [
+          { id: 'orthoptera', contrastNote: 'Odonata have bristle-like antennae and membranous wings held outstretched or upright; Orthoptera have chewing legs and leathery forewings.' }
+        ]
+      },
+      {
+        id: 'orthoptera',
+        scientificName: 'Orthoptera',
+        commonName: 'Grasshoppers and Crickets',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Orthoptera',
+        iNatTaxonName: 'Orthoptera',
+        clues: [
+          'Three body regions, chewing mouthparts, and incomplete metamorphosis.',
+          'Pronotum forms a prominent saddle-shaped shield over the first thoracic segment.',
+          'Forewings are narrow and leathery (tegmina), covering fan-like membranous hindwings.',
+          'Hind legs are greatly enlarged with muscular femora adapted for jumping (saltatorial).'
+        ],
+        keyTrait: 'Saddle-shaped pronotum, narrow leathery tegmina, and greatly enlarged jumping hind legs.',
+        lookalikeIds: [
+          { id: 'blattodea', contrastNote: 'Orthoptera have muscular jumping hind legs and a saddle-shaped pronotum; Blattodea are flattened runners with spiny legs.' }
+        ]
+      },
+      {
+        id: 'blattodea',
+        scientificName: 'Blattodea',
+        commonName: 'Cockroaches and Termites',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Blattodea',
+        iNatTaxonName: 'Blattodea',
+        clues: [
+          'Three body regions, chewing mouthparts, and incomplete metamorphosis.',
+          'Antennae are long, thread-like (filiform), and multi-segmented.',
+          'Tip of the abdomen bears a pair of short, segmented sensory cerci.',
+          'In cockroaches, the body is oval and flattened with a large shield-like pronotum hiding the head.'
+        ],
+        keyTrait: 'Flattened chewing insects with a large shield-like pronotum (in roaches), filiform antennae, and segmented abdominal cerci.',
+        lookalikeIds: [
+          { id: 'coleoptera', contrastNote: 'Blattodea have leathery overlapping tegmina (or are wingless social termites) and abdominal cerci; beetles have rigid elytra meeting in a straight line.' },
+          { id: 'orthoptera', contrastNote: 'Blattodea have running legs rather than enlarged jumping hind legs.' }
+        ]
+      },
+      {
+        id: 'trichoptera',
+        scientificName: 'Trichoptera',
+        commonName: 'Caddisflies',
+        subphylum: 'Hexapoda',
+        class: 'Insecta',
+        order: 'Trichoptera',
+        iNatTaxonName: 'Trichoptera',
+        clues: [
+          'Moth-like insects with long thread-like antennae, often longer than the body.',
+          'Aquatic larvae construct protective portable cases from sand, twigs, or silk.',
+          'Adults have reduced mouthparts with long maxillary palps and lack a coiled proboscis.',
+          'Two pairs of wings are held tent-like over the body and covered in fine hairs (setae), not scales.'
+        ],
+        keyTrait: 'Moth-like insects whose tented wings are clothed in fine hairs (setae) rather than scales, lacking a coiled proboscis.',
+        lookalikeIds: [
+          { id: 'lepidoptera', contrastNote: 'Trichoptera wings are hairy (setae) and lack a coiled proboscis; Lepidoptera have overlapping scales and a coiled proboscis.' }
+        ]
+      }
+    ];
+
+    // Curated Lookalike Contrast Pairs
+    const CONTRAST_PAIRS = [
+      {
+        idA: 'araneae', idB: 'opiliones',
+        prompt: 'Which anatomical feature immediately separates Spiders (Araneae) from Harvestmen (Opiliones)?',
+        options: [
+          { text: 'Pinched waist (pedicel) and posterior silk spinnerets', correct: true },
+          { text: 'Presence of four pairs of walking legs', correct: false },
+          { text: 'Absence of true antennae on the head', correct: false },
+          { text: 'Exoskeleton hardened with chitin', correct: false }
+        ],
+        explanation: 'Both belong to Arachnida and have 8 legs and no antennae. Only Araneae have a narrow pedicel waist, venom glands, and silk spinnerets.',
+        rows: [
+          ['Body waist', 'Narrow pinched pedicel', 'Broadly fused oval body'],
+          ['Eyes', 'Usually 6 to 8 eyes', '2 eyes on a central tubercle'],
+          ['Silk / Venom', 'Both present', 'Both absent'],
+          ['Abdomen', 'Usually unsegmented', 'Visibly segmented']
+        ]
+      },
+      {
+        idA: 'collembola', idB: 'diplura',
+        prompt: 'How do you reliably distinguish Springtails (Collembola) from Two-pronged Bristletails (Diplura)?',
+        options: [
+          { text: 'Collembola have 6 or fewer abdominal segments and a furcula; Diplura have 10 segments and two cerci', correct: true },
+          { text: 'Collembola have wings as adults while Diplura are wingless', correct: false },
+          { text: 'Diplura have 4 pairs of legs while Collembola have 3 pairs', correct: false },
+          { text: 'Collembola possess external chewing mouthparts', correct: false }
+        ],
+        explanation: 'Both are wingless, entognathous 6-legged hexapods. Abdominal segment count (<=6 vs 10) and rear appendages (furcula vs paired cerci) separate them.',
+        rows: [
+          ['Abdominal segments', '6 or fewer', '10 distinct segments'],
+          ['Rear appendage', 'Jumping furcula (usually)', 'Paired cerci (tails or forceps)'],
+          ['Eyes', 'Simple eyespots (usually)', 'Completely eyeless'],
+          ['Ventral tube', 'Collophore present', 'Collophore absent']
+        ]
+      },
+      {
+        idA: 'scolopendromorpha', idB: 'julida',
+        prompt: 'What is the definitive trait separating Centipedes (Chilopoda) from Millipedes (Diplopoda)?',
+        options: [
+          { text: 'One pair of legs per segment and venomous forcipules vs two pairs per diplosegment', correct: true },
+          { text: 'Presence of antennae vs absence of antennae', correct: false },
+          { text: 'Number of compound eyes on the head', correct: false },
+          { text: 'Presence of a chitinous carapace', correct: false }
+        ],
+        explanation: 'Centipedes have 1 pair of legs per segment and modified venomous forcipules. Millipedes have 2 pairs of legs per diplosegment and lack forcipules.',
+        rows: [
+          ['Legs per segment', '1 pair per trunk segment', '2 pairs per diplosegment'],
+          ['Cross-section', 'Dorsoventrally flattened', 'Cylindrical / rounded'],
+          ['Venom claws', 'Forcipules present', 'Absent'],
+          ['Ecology', 'Active predators', 'Mainly detritivores']
+        ]
+      },
+      {
+        idA: 'diptera', idB: 'hymenoptera',
+        prompt: 'When a fly mimics a bee or wasp, what single trait proves it belongs to Diptera?',
+        options: [
+          { text: 'Hindwings reduced into club-like halteres (only 1 pair of functional wings)', correct: true },
+          { text: 'Yellow and black aposematic banding on the abdomen', correct: false },
+          { text: 'Presence of compound eyes and three body regions', correct: false },
+          { text: 'Ability to hover while visiting flowers', correct: false }
+        ],
+        explanation: 'True flies (Diptera) always have only one pair of functional forewings and knob-like halteres behind them. Hymenoptera have two pairs of wings hooked by hamuli.',
+        rows: [
+          ['Functional wings', '1 pair (forewings)', '2 pairs coupled by hamuli'],
+          ['Hindwings', 'Reduced to halteres', 'Membranous, smaller than forewings'],
+          ['Waist', 'Usually broad', 'Often narrow petiole'],
+          ['Mouthparts', 'Sponging, lapping, or piercing', 'Chewing or chewing-lapping']
+        ]
+      },
+      {
+        idA: 'scorpiones', idB: 'pseudoscorpiones',
+        prompt: 'What cleanly separates true Scorpions from Pseudoscorpions?',
+        options: [
+          { text: 'Scorpions have a segmented tail with a stinger and ventral pectines', correct: true },
+          { text: 'Pseudoscorpions have 6 legs instead of 8', correct: false },
+          { text: 'Scorpions lack pincer-like pedipalps', correct: false },
+          { text: 'Pseudoscorpions are aquatic crustaceans', correct: false }
+        ],
+        explanation: 'Both have large pincer pedipalps, but only true scorpions possess a long stinging metasoma (tail) and ventral comb-like pectines.',
+        rows: [
+          ['Tail / Stinger', 'Segmented metasoma + telson', 'Absent (bluntly rounded)'],
+          ['Ventral pectines', 'Present', 'Absent'],
+          ['Venom location', 'Stinger at tip of tail', 'Inside pedipalp pincers'],
+          ['Typical size', '2 to 20+ cm', 'Usually under 8 mm']
+        ]
+      },
+      {
+        idA: 'isopoda', idB: 'julida',
+        prompt: 'How can you distinguish a rolled-up Woodlouse (Isopoda) from a Millipede (Diplopoda)?',
+        options: [
+          { text: 'Isopods have exactly 7 pairs of legs total and 2 pairs of antennae', correct: true },
+          { text: 'Isopods have a venomous tail stinger', correct: false },
+          { text: 'Millipedes have only 3 pairs of walking legs', correct: false },
+          { text: 'Isopods possess wings under a carapace', correct: false }
+        ],
+        explanation: 'Woodlice are terrestrial crustaceans with 7 pairs of legs total (14 legs) and two pairs of antennae. Millipedes have many more legs arranged in two pairs per diplosegment.',
+        rows: [
+          ['Subphylum', 'Crustacea (Malacostraca)', 'Myriapoda (Diplopoda)'],
+          ['Walking legs', '7 pairs total (14 legs)', 'Many pairs (2 per diplosegment)'],
+          ['Antennae', '2 pairs (first pair tiny)', '1 pair'],
+          ['Gas exchange', 'Modified pleopods / gills', 'Tracheae via spiracles']
+        ]
+      },
+      {
+        idA: 'hemiptera', idB: 'coleoptera',
+        prompt: 'What is the most reliable diagnostic difference between True Bugs (Hemiptera) and Beetles (Coleoptera)?',
+        options: [
+          { text: 'Piercing-sucking beak and overlapping hemelytra vs chewing mandibles and straight-meeting elytra', correct: true },
+          { text: 'Presence of 6 legs in beetles vs 8 legs in true bugs', correct: false },
+          { text: 'Only true bugs have a hard exoskeleton', correct: false },
+          { text: 'Beetles lack hindwings completely', correct: false }
+        ],
+        explanation: 'Hemiptera possess a segmented piercing-sucking rostrum and overlapping wing tips framing a triangular scutellum. Coleoptera have chewing mouthparts and hardened elytra meeting in a straight line.',
+        rows: [
+          ['Mouthparts', 'Piercing-sucking rostrum', 'Chewing mandibles'],
+          ['Forewings', 'Hemelytra (half-hardened, overlapping)', 'Elytra (hardened, straight suture)'],
+          ['Metamorphosis', 'Incomplete (hemimetabolous)', 'Complete (holometabolous)'],
+          ['Scutellum', 'Large visible triangle', 'Usually small or hidden']
+        ]
+      },
+      {
+        idA: 'lepidoptera', idB: 'trichoptera',
+        prompt: 'What separates Moths (Lepidoptera) from Caddisflies (Trichoptera)?',
+        options: [
+          { text: 'Wings covered in overlapping scales and coiled proboscis vs hairy wings with reduced mouthparts', correct: true },
+          { text: 'Lepidoptera have 4 wings while Trichoptera have 2', correct: false },
+          { text: 'Trichoptera have enlarged jumping hind legs', correct: false },
+          { text: 'Only moths have antennae', correct: false }
+        ],
+        explanation: 'Butterflies and moths have microscopic flattened scales on their wings and usually a coiled proboscis. Caddisflies have hair-like setae on their wings and no coiled proboscis.',
+        rows: [
+          ['Wing covering', 'Overlapping flattened scales', 'Fine hairs (setae)'],
+          ['Mouthparts', 'Coiled siphoning proboscis', 'Reduced (long palps)'],
+          ['Resting wings', 'Flat, roof-like, or upright', 'Held sharply tent-like'],
+          ['Larvae', 'Mostly terrestrial caterpillars', 'Aquatic case-builders']
+        ]
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. STATE & PERSISTENCE (SM-2 Inspired Spaced Repetition in localStorage)
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'arthropod_key_lab_srs_v1';
+    const SCORE_STEPS = [100, 80, 60, 40, 25]; // 0, 1, 2, 3, 4 clues revealed
+
+    let srsData = loadSRSData();
+    let sessionScore = 0;
+    let sessionStreak = 0;
+    let specimenCounter = 0;
+    let currentTaxon = null;
+    let revealedClues = 0;
+    let roundAnswered = false;
+    let lookalikeQueue = []; // Queue of { taxonId, countdown }
+    let fetchedPhotos = [];
+    let currentPhotoIdx = 0;
+
+    function loadSRSData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        // Ignore storage read errors
+      }
+      return {};
+    }
+
+    function saveSRSData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(srsData));
+      } catch (e) {
+        // Ignore quota errors
+      }
+    }
+
+    function getTaxonStats(id) {
+      if (!srsData[id]) {
+        srsData[id] = { attempts: 0, correct: 0, streak: 0, nextReview: 0 };
+      }
+      return srsData[id];
+    }
+
+    function updateSRS(id, isPerfect) {
+      const stats = getTaxonStats(id);
+      stats.attempts += 1;
+      const now = Date.now();
+      const DAY = 24 * 60 * 60 * 1000;
+
+      if (isPerfect) {
+        stats.correct += 1;
+        stats.streak += 1;
+        if (stats.streak === 1) stats.nextReview = now + 1 * DAY;
+        else if (stats.streak === 2) stats.nextReview = now + 3 * DAY;
+        else if (stats.streak === 3) stats.nextReview = now + 7 * DAY;
+        else stats.nextReview = now + 21 * DAY;
+      } else {
+        stats.streak = 0;
+        stats.nextReview = now + 60 * 1000; // 1 min / immediate queue
+      }
+      saveSRSData();
+      updateHeaderStats();
+    }
+
+    function getDueCount() {
+      const now = Date.now();
+      return TAXA.filter(t => getTaxonStats(t.id).nextReview <= now).length;
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('headerDueCount').textContent = getDueCount();
+      document.getElementById('headerSessionScore').textContent = sessionScore;
+      document.getElementById('drillStreak').textContent = sessionStreak;
+    }
+
+    // Utility: Non-blocking toast
+    function showToast(msg, tone = 'neutral') {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.className = 'fixed bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all clue-reveal ';
+      if (tone === 'success') el.className += 'bg-emerald-50 dark:bg-emerald-950 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200';
+      else if (tone === 'warning') el.className += 'bg-amber-50 dark:bg-amber-950 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200';
+      else el.className += 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100';
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. THEME & NAVIGATION
+    // -------------------------------------------------------------------------
+    function setTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      localStorage.setItem('arthropod_theme', dark ? 'dark' : 'light');
+      document.querySelectorAll('.theme-icon').forEach(el => {
+        el.textContent = dark ? 'LIGHT' : 'DARK';
+      });
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('arthropod_theme');
+      setTheme(saved === 'dark'); // Defaults to crisp light lab-notebook theme
+      document.getElementById('themeToggleDesktop').addEventListener('click', () => {
+        setTheme(!document.documentElement.classList.contains('dark'));
+      });
+      document.getElementById('themeToggleMobile').addEventListener('click', () => {
+        setTheme(!document.documentElement.classList.contains('dark'));
+      });
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+          : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      });
+
+      if (tabId === 'stats') renderStatsTab();
+      if (tabId === 'tree') renderTreeTab();
+      if (tabId === 'contrast') renderContrastPair(parseInt(document.getElementById('contrastPairSelect').value || '0', 10));
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. DEDUCTION DRILL LOGIC
+    // -------------------------------------------------------------------------
+    const getUnique = (arr) => [...new Set(arr)].sort();
+
+    function populateDropdowns(keepSelection = false) {
+      const expert = document.getElementById('expertModeToggle').checked;
+      const subSel = document.getElementById('selectSubphylum');
+      const clsSel = document.getElementById('selectClass');
+      const ordSel = document.getElementById('selectOrder');
+
+      const curSub = keepSelection ? subSel.value : '';
+      const curCls = keepSelection ? clsSel.value : '';
+      const curOrd = keepSelection ? ordSel.value : '';
+
+      // Subphyla
+      const subphyla = getUnique(TAXA.map(t => t.subphylum));
+      subSel.innerHTML = '<option value="">Select Subphylum...</option>' +
+        subphyla.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (subphyla.includes(curSub)) subSel.value = curSub;
+
+      // Classes
+      let classPool = TAXA;
+      if (!expert && subSel.value) classPool = classPool.filter(t => t.subphylum === subSel.value);
+      const classes = getUnique(classPool.map(t => t.class));
+      clsSel.innerHTML = '<option value="">Select Class...</option>' +
+        classes.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (classes.includes(curCls)) clsSel.value = curCls;
+
+      // Orders
+      let orderPool = TAXA;
+      if (!expert && clsSel.value) orderPool = orderPool.filter(t => t.class === clsSel.value);
+      else if (!expert && subSel.value) orderPool = orderPool.filter(t => t.subphylum === subSel.value);
+      const orders = getUnique(orderPool.map(t => t.order));
+      ordSel.innerHTML = '<option value="">Select Order...</option>' +
+        orders.map(o => `<option value="${o}">${o}</option>`).join('');
+      if (orders.includes(curOrd)) ordSel.value = curOrd;
+    }
+
+    function pickNextTaxon() {
+      // Check lookalike queue first
+      for (let i = 0; i < lookalikeQueue.length; i++) {
+        lookalikeQueue[i].countdown -= 1;
+      }
+      const readyIdx = lookalikeQueue.findIndex(item => item.countdown <= 0);
+      const badge = document.getElementById('lookalikeQueueBadge');
+
+      if (readyIdx !== -1) {
+        const queued = lookalikeQueue.splice(readyIdx, 1)[0];
+        const found = TAXA.find(t => t.id === queued.taxonId);
+        if (found) {
+          badge.classList.remove('hidden');
+          return found;
+        }
+      }
+      badge.classList.add('hidden');
+
+      // Otherwise prioritize due & low-accuracy taxa
+      const now = Date.now();
+      const candidates = TAXA.filter(t => !currentTaxon || t.id !== currentTaxon.id);
+      const due = candidates.filter(t => getTaxonStats(t.id).nextReview <= now);
+      const pool = due.length > 0 ? due : candidates;
+
+      // Slight weighting toward lower accuracy
+      pool.sort((a, b) => {
+        const sa = getTaxonStats(a.id);
+        const sb = getTaxonStats(b.id);
+        const accA = sa.attempts ? sa.correct / sa.attempts : 0.4;
+        const accB = sb.attempts ? sb.correct / sb.attempts : 0.4;
+        return (accA + Math.random() * 0.6) - (accB + Math.random() * 0.6);
+      });
+      return pool[0];
+    }
+
+    function renderClues() {
+      const container = document.getElementById('cluesList');
+      container.innerHTML = '';
+      currentTaxon.clues.forEach((clueText, idx) => {
+        const isUnlocked = idx < revealedClues;
+        const div = document.createElement('div');
+        if (isUnlocked) {
+          div.className = 'p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 clue-reveal';
+          div.innerHTML = `<div class="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold mb-0.5">CLUE ${idx + 1} OF 4</div><div>${clueText}</div>`;
+        } else {
+          div.className = 'p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400';
+          div.innerHTML = `
+            <span class="font-mono">CLUE ${idx + 1} LOCKED</span>
+            <button type="button" data-reveal="${idx + 1}" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium transition">
+              Reveal Clue ${idx + 1}
+            </button>
+          `;
+        }
+        container.appendChild(div);
+      });
+
+      container.querySelectorAll('[data-reveal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = parseInt(btn.dataset.reveal, 10);
+          if (target > revealedClues) {
+            revealedClues = target;
+            renderClues();
+            updateMaxPts();
+          }
+        });
+      });
+
+      document.getElementById('revealNextClueBtn').disabled = revealedClues >= 4;
+      document.getElementById('revealNextClueBtn').classList.toggle('opacity-50', revealedClues >= 4);
+      updateMaxPts();
+    }
+
+    function updateMaxPts() {
+      const pts = SCORE_STEPS[Math.min(revealedClues, SCORE_STEPS.length - 1)];
+      document.getElementById('drillMaxPts').textContent = pts;
+    }
+
+    async function loadSpecimenPhoto(taxon) {
+      const photoMode = document.getElementById('photoModeToggle').checked;
+      const container = document.getElementById('photoContainer');
+      const nextBtn = document.getElementById('nextPhotoBtn');
+      const sourceTag = document.getElementById('specimenSourceTag');
+
+      if (!photoMode) {
+        container.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        sourceTag.textContent = 'KEY MODE';
+        return;
+      }
+
+      container.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
+      sourceTag.textContent = 'LIVE PHOTO';
+
+      const img = document.getElementById('specimenImg');
+      const status = document.getElementById('photoStatus');
+      const attr = document.getElementById('photoAttribution');
+
+      img.classList.add('hidden');
+      status.classList.remove('hidden');
+      status.textContent = 'Fetching research-grade photo from iNaturalist API...';
+      attr.textContent = '';
+      fetchedPhotos = [];
+      currentPhotoIdx = 0;
+
+      const url = `https://api.inaturalist.org/v1/observations?taxon_name=${encodeURIComponent(taxon.iNatTaxonName)}&quality_grade=research&photos=true&per_page=5&order_by=votes`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Network response not ok');
+        const data = await res.json();
+        const results = (data.results || []).filter(r => r.photos && r.photos.length > 0);
+        if (!results.length) throw new Error('No photos found');
+
+        fetchedPhotos = results.map(r => {
+          const rawUrl = r.photos[0].url || '';
+          const largeUrl = rawUrl.replace('square', 'medium');
+          return {
+            url: largeUrl,
+            credit: r.user ? `Observation via iNaturalist (${r.user.login})` : 'Observation via iNaturalist'
+          };
+        });
+        showCurrentPhoto();
+      } catch (err) {
+        status.textContent = 'Live photo unavailable (offline or API blocked). Use the progressive diagnostic clues below.';
+        attr.textContent = 'Fallback: Key Mode active';
+      }
+    }
+
+    function showCurrentPhoto() {
+      if (!fetchedPhotos.length) return;
+      const img = document.getElementById('specimenImg');
+      const status = document.getElementById('photoStatus');
+      const attr = document.getElementById('photoAttribution');
+      const item = fetchedPhotos[currentPhotoIdx % fetchedPhotos.length];
+
+      img.onerror = () => {
+        img.classList.add('hidden');
+        status.classList.remove('hidden');
+        status.textContent = 'Image failed to load. Click "Next Photo" or use the clues below.';
+      };
+      img.onload = () => {
+        status.classList.add('hidden');
+        img.classList.remove('hidden');
+      };
+      img.src = item.url;
+      attr.textContent = `${item.credit} • Photo ${(currentPhotoIdx % fetchedPhotos.length) + 1}/${fetchedPhotos.length} (unlabeled)`;
+    }
+
+    function startNewRound() {
+      specimenCounter += 1;
+      currentTaxon = pickNextTaxon();
+      roundAnswered = false;
+      revealedClues = document.getElementById('photoModeToggle').checked ? 0 : 1; // Auto-show clue 1 in Key Mode
+
+      document.getElementById('specimenNumber').textContent = String(specimenCounter).padStart(3, '0');
+      document.getElementById('feedbackCard').classList.add('hidden');
+      document.getElementById('submitAnswerBtn').classList.remove('hidden');
+      document.getElementById('nextSpecimenBtn').classList.add('hidden');
+
+      populateDropdowns(false);
+      renderClues();
+      loadSpecimenPhoto(currentTaxon);
+      updateHeaderStats();
+    }
+
+    function handleClassificationSubmit(e) {
+      e.preventDefault();
+      if (roundAnswered) return;
+
+      const subGuess = document.getElementById('selectSubphylum').value;
+      const clsGuess = document.getElementById('selectClass').value;
+      const ordGuess = document.getElementById('selectOrder').value;
+
+      if (!subGuess || !clsGuess || !ordGuess) {
+        showToast('Please select a Subphylum, Class, and Order before submitting.', 'warning');
+        return;
+      }
+
+      roundAnswered = true;
+      const okSub = subGuess === currentTaxon.subphylum;
+      const okCls = clsGuess === currentTaxon.class;
+      const okOrd = ordGuess === currentTaxon.order;
+      const isPerfect = okSub && okCls && okOrd;
+
+      // Score calculation: partial credit per correct rank
+      const maxPts = SCORE_STEPS[Math.min(revealedClues, SCORE_STEPS.length - 1)];
+      let earned = 0;
+      if (isPerfect) earned = maxPts;
+      else if (okSub && okCls) earned = Math.round(maxPts * 0.5);
+      else if (okSub) earned = Math.round(maxPts * 0.25);
+
+      sessionScore += earned;
+      sessionStreak = isPerfect ? sessionStreak + 1 : 0;
+      updateSRS(currentTaxon.id, isPerfect);
+
+      // Reveal all clues on feedback
+      revealedClues = 4;
+      renderClues();
+
+      // Determine error classification
+      let badgeText = '';
+      let borderColor = '';
+      let headerColor = '';
+      if (isPerfect) {
+        badgeText = `EXACT MATCH • +${earned} PTS`;
+        borderColor = 'border-emerald-500';
+        headerColor = 'text-emerald-700 dark:text-emerald-400';
+      } else if (okSub && okCls) {
+        badgeText = `SISTER-GROUP CONFUSION • +${earned} PTS`;
+        borderColor = 'border-amber-500';
+        headerColor = 'text-amber-700 dark:text-amber-400';
+      } else if (okSub) {
+        badgeText = `WITHIN SUBPHYLUM • +${earned} PTS`;
+        borderColor = 'border-amber-500';
+        headerColor = 'text-amber-700 dark:text-amber-400';
+      } else {
+        badgeText = `BROAD CLADE CONFUSION • +${earned} PTS`;
+        borderColor = 'border-rose-500';
+        headerColor = 'text-rose-700 dark:text-rose-400';
+      }
+
+      // Check if user picked a known lookalike or enqueue one on miss
+      const guessedTaxon = TAXA.find(t => t.order === ordGuess);
+      let lookalikeNoteHtml = '';
+      if (!isPerfect) {
+        const matchedLookalike = guessedTaxon && currentTaxon.lookalikeIds.find(l => l.id === guessedTaxon.id);
+        if (matchedLookalike) {
+          lookalikeNoteHtml = `
+            <div class="mt-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-xs">
+              <div class="font-mono font-semibold text-amber-800 dark:text-amber-300 mb-1">LOOKALIKE CONTRAST: ${currentTaxon.order} vs ${guessedTaxon.order}</div>
+              <p class="text-slate-700 dark:text-slate-200">${matchedLookalike.contrastNote}</p>
+            </div>
+          `;
+        }
+        // Queue the guessed taxon (if distinct) or a known lookalike in 1-2 rounds
+        const queueId = (guessedTaxon && guessedTaxon.id !== currentTaxon.id)
+          ? guessedTaxon.id
+          : (currentTaxon.lookalikeIds[0] ? currentTaxon.lookalikeIds[0].id : null);
+        if (queueId) {
+          lookalikeQueue.push({ taxonId: queueId, countdown: 1 });
+        }
+      }
+
+      const card = document.getElementById('feedbackCard');
+      card.className = `bg-white dark:bg-slate-900 border-2 ${borderColor} rounded-2xl p-5 shadow-sm clue-reveal`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-mono font-bold ${headerColor}">${badgeText}</span>
+        </div>
+        <h3 class="text-lg font-bold">${currentTaxon.commonName} <span class="font-mono text-sm font-normal text-slate-500 dark:text-slate-400">(${currentTaxon.scientificName})</span></h3>
+
+        <div class="mt-3 space-y-1.5 text-xs font-mono">
+          <div class="flex justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+            <span class="text-slate-500 dark:text-slate-400">Subphylum:</span>
+            <span class="${okSub ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-rose-600 dark:text-rose-400'}">
+              ${okSub ? subGuess : `${subGuess} -> ${currentTaxon.subphylum}`}
+            </span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+            <span class="text-slate-500 dark:text-slate-400">Class:</span>
+            <span class="${okCls ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-rose-600 dark:text-rose-400'}">
+              ${okCls ? clsGuess : `${clsGuess} -> ${currentTaxon.class}`}
+            </span>
+          </div>
+          <div class="flex justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+            <span class="text-slate-500 dark:text-slate-400">Order:</span>
+            <span class="${okOrd ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : 'text-rose-600 dark:text-rose-400'}">
+              ${okOrd ? ordGuess : `${ordGuess} -> ${currentTaxon.order}`}
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs sm:text-sm">
+          <span class="font-mono text-[11px] uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Key Diagnostic Trait</span>
+          <p class="text-slate-800 dark:text-slate-200">${currentTaxon.keyTrait}</p>
+        </div>
+        ${lookalikeNoteHtml}
+      `;
+      card.classList.remove('hidden');
+
+      document.getElementById('submitAnswerBtn').classList.add('hidden');
+      document.getElementById('nextSpecimenBtn').classList.remove('hidden');
+      updateHeaderStats();
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. LOOKALIKE CONTRAST TAB
+    // -------------------------------------------------------------------------
+    function initContrastTab() {
+      const sel = document.getElementById('contrastPairSelect');
+      sel.innerHTML = CONTRAST_PAIRS.map((p, idx) => {
+        const a = TAXA.find(t => t.id === p.idA);
+        const b = TAXA.find(t => t.id === p.idB);
+        return `<option value="${idx}">${a.order} vs ${b.order} (${a.commonName} / ${b.commonName})</option>`;
+      }).join('');
+
+      sel.addEventListener('change', () => renderContrastPair(parseInt(sel.value, 10)));
+      document.getElementById('randomPairBtn').addEventListener('click', () => {
+        const idx = Math.floor(Math.random() * CONTRAST_PAIRS.length);
+        sel.value = String(idx);
+        renderContrastPair(idx);
+      });
+    }
+
+    function renderContrastPair(index) {
+      const pair = CONTRAST_PAIRS[index] || CONTRAST_PAIRS[0];
+      const a = TAXA.find(t => t.id === pair.idA);
+      const b = TAXA.find(t => t.id === pair.idB);
+
+      document.getElementById('contrastCards').innerHTML = [a, b].map(t => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-4">
+          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.subphylum} / ${t.class}</div>
+          <h3 class="text-base font-bold mt-0.5">${t.commonName} <span class="font-mono text-sm font-normal text-emerald-700 dark:text-emerald-400">${t.scientificName}</span></h3>
+          <p class="text-xs text-slate-700 dark:text-slate-300 mt-2">${t.keyTrait}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('contrastQuizPrompt').textContent = pair.prompt;
+      document.getElementById('contrastQuizStatus').textContent = '';
+      const fb = document.getElementById('contrastQuizFeedback');
+      fb.classList.add('hidden');
+
+      // Shuffle options for active recall
+      const shuffled = [...pair.options].sort(() => Math.random() - 0.5);
+      const optBox = document.getElementById('contrastQuizOptions');
+      optBox.innerHTML = shuffled.map((opt, i) => `
+        <button type="button" data-correct="${opt.correct}" class="contrast-opt text-left p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-emerald-500 text-xs sm:text-sm font-medium transition">
+          ${opt.text}
+        </button>
+      `).join('');
+
+      optBox.querySelectorAll('.contrast-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const isOk = btn.dataset.correct === 'true';
+          optBox.querySelectorAll('.contrast-opt').forEach(b => {
+            b.disabled = true;
+            if (b.dataset.correct === 'true') {
+              b.className = 'contrast-opt text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-xs sm:text-sm font-semibold';
+            } else if (b === btn && !isOk) {
+              b.className = 'contrast-opt text-left p-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-xs sm:text-sm font-medium';
+            }
+          });
+          document.getElementById('contrastQuizStatus').textContent = isOk ? 'CORRECT' : 'REVIEW';
+          document.getElementById('contrastQuizStatus').className = isOk
+            ? 'text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400'
+            : 'text-xs font-mono font-semibold text-rose-600 dark:text-rose-400';
+          fb.textContent = pair.explanation;
+          fb.className = 'text-xs sm:text-sm p-3 rounded-lg border ' + (isOk
+            ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+            : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200');
+          fb.classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('compHeaderA').textContent = `${a.order} (${a.commonName})`;
+      document.getElementById('compHeaderB').textContent = `${b.order} (${b.commonName})`;
+      document.getElementById('contrastTableBody').innerHTML = pair.rows.map(r => `
+        <tr>
+          <td class="py-2.5 pr-4 font-mono text-xs text-slate-500 dark:text-slate-400">${r[0]}</td>
+          <td class="py-2.5 px-4 text-slate-800 dark:text-slate-200">${r[1]}</td>
+          <td class="py-2.5 pl-4 text-slate-800 dark:text-slate-200">${r[2]}</td>
+        </tr>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. SPACED REPETITION & STATS TAB
+    // -------------------------------------------------------------------------
+    function formatDue(ts) {
+      const diff = ts - Date.now();
+      if (diff <= 0) return '<span class="px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-semibold">DUE NOW</span>';
+      const mins = Math.round(diff / 60000);
+      if (mins < 60) return `In ${mins}m`;
+      const hrs = Math.round(mins / 60);
+      if (hrs < 24) return `In ${hrs}h`;
+      const days = Math.round(hrs / 24);
+      return `In ${days}d`;
+    }
+
+    function renderStatsTab() {
+      let totalAtt = 0;
+      let totalCor = 0;
+      let dueNow = 0;
+      let mastered = 0;
+      const now = Date.now();
+
+      const rows = TAXA.map(t => {
+        const s = getTaxonStats(t.id);
+        totalAtt += s.attempts;
+        totalCor += s.correct;
+        if (s.nextReview <= now) dueNow += 1;
+        if (s.streak >= 4) mastered += 1;
+        const acc = s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : null;
+        return { taxon: t, stats: s, acc };
+      });
+
+      document.getElementById('statTotalAttempts').textContent = totalAtt;
+      document.getElementById('statOverallAccuracy').textContent = totalAtt ? `${Math.round((totalCor / totalAtt) * 100)}%` : '0%';
+      document.getElementById('statDueNow').textContent = dueNow;
+      document.getElementById('statMastered').textContent = `${mastered} / ${TAXA.length}`;
+
+      const sortMode = document.getElementById('statsSortSelect').value;
+      rows.sort((a, b) => {
+        if (sortMode === 'due') return a.stats.nextReview - b.stats.nextReview;
+        if (sortMode === 'accuracy') return (a.acc ?? -1) - (b.acc ?? -1);
+        if (sortMode === 'attempts') return b.stats.attempts - a.stats.attempts;
+        return a.taxon.scientificName.localeCompare(b.taxon.scientificName);
+      });
+
+      document.getElementById('statsTableBody').innerHTML = rows.map(({ taxon, stats, acc }) => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="py-2.5 pr-3">
+            <div class="font-semibold">${taxon.commonName}</div>
+            <div class="font-mono text-[11px] text-slate-500 dark:text-slate-400">${taxon.scientificName}</div>
+          </td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">${taxon.subphylum} > ${taxon.class}</td>
+          <td class="py-2.5 px-3 text-right font-mono">${stats.attempts}</td>
+          <td class="py-2.5 px-3 text-right font-mono ${acc === null ? 'text-slate-400' : acc >= 80 ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : acc >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}">
+            ${acc === null ? '-' : `${acc}%`}
+          </td>
+          <td class="py-2.5 px-3 text-right font-mono">${stats.streak}</td>
+          <td class="py-2.5 pl-3 text-right font-mono text-[11px]">${formatDue(stats.nextReview)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. TAXONOMIC TREE EXPLORER
+    // -------------------------------------------------------------------------
+    function getMasteryBadge(id) {
+      const s = getTaxonStats(id);
+      if (s.attempts === 0) return '<span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600" title="Not yet practiced"></span>';
+      const acc = s.correct / s.attempts;
+      if (acc >= 0.8) return '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500" title="High mastery"></span>';
+      if (acc >= 0.5) return '<span class="w-2.5 h-2.5 rounded-full bg-amber-500" title="Needs review"></span>';
+      return '<span class="w-2.5 h-2.5 rounded-full bg-rose-500" title="Low accuracy"></span>';
+    }
+
+    function renderTreeTab() {
+      const container = document.getElementById('treeContainer');
+      const grouped = {};
+      TAXA.forEach(t => {
+        if (!grouped[t.subphylum]) grouped[t.subphylum] = {};
+        if (!grouped[t.subphylum][t.class]) grouped[t.subphylum][t.class] = [];
+        grouped[t.subphylum][t.class].push(t);
+      });
+
+      let html = `<div class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Phylum Arthropoda</div>`;
+      Object.keys(grouped).sort().forEach(sub => {
+        html += `
+          <details open class="group rounded-xl border border-slate-200 dark:border-slate-700/80 mb-2 overflow-hidden">
+            <summary class="cursor-pointer select-none px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/80 font-semibold text-sm flex items-center justify-between hover:bg-slate-100 dark:hover:bg-slate-800">
+              <span>Subphylum ${sub}</span>
+              <span class="font-mono text-[11px] text-slate-400">${Object.values(grouped[sub]).flat().length} taxa</span>
+            </summary>
+            <div class="p-2.5 pl-5 space-y-2">
+        `;
+        Object.keys(grouped[sub]).sort().forEach(cls => {
+          html += `
+            <details open class="border-l-2 border-slate-200 dark:border-slate-700 pl-3">
+              <summary class="cursor-pointer select-none py-1 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                Class ${cls}
+              </summary>
+              <div class="mt-1 space-y-1">
+          `;
+          grouped[sub][cls].forEach(t => {
+            html += `
+              <button type="button" data-tree-id="${t.id}" class="tree-node w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-between transition">
+                <div>
+                  <span class="font-medium text-sm">${t.order}</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400 ml-1.5">${t.commonName}</span>
+                </div>
+                ${getMasteryBadge(t.id)}
+              </button>
+            `;
+          });
+          html += `</div></details>`;
+        });
+        html += `</div></details>`;
+      });
+
+      container.innerHTML = html;
+      container.querySelectorAll('.tree-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const taxon = TAXA.find(t => t.id === btn.dataset.treeId);
+          if (taxon) renderTreeDetail(taxon);
+        });
+      });
+    }
+
+    function renderTreeDetail(t) {
+      const lookalikesHtml = t.lookalikeIds.length
+        ? t.lookalikeIds.map(l => {
+            const other = TAXA.find(x => x.id === l.id);
+            return `
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
+                <div class="font-mono font-semibold text-amber-700 dark:text-amber-400">vs. ${other ? other.order : l.id} (${other ? other.commonName : ''})</div>
+                <p class="mt-0.5 text-slate-600 dark:text-slate-300">${l.contrastNote}</p>
+              </div>
+            `;
+          }).join('')
+        : '<p class="text-xs text-slate-400">No major lookalikes listed.</p>';
+
+      document.getElementById('treeDetailPane').innerHTML = `
+        <div class="space-y-4 clue-reveal">
+          <div>
+            <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.subphylum} / ${t.class}</div>
+            <h3 class="text-xl font-bold mt-0.5">${t.commonName}</h3>
+            <div class="font-mono text-sm text-emerald-700 dark:text-emerald-400">${t.scientificName}</div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm">
+            <div class="font-mono text-[11px] uppercase text-emerald-800 dark:text-emerald-300 font-semibold mb-0.5">Key Diagnostic Trait</div>
+            <p class="text-slate-800 dark:text-slate-100">${t.keyTrait}</p>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Progressive Clues</h4>
+            <ol class="space-y-1.5 text-xs sm:text-sm list-decimal list-inside text-slate-700 dark:text-slate-300">
+              ${t.clues.map(c => `<li>${c}</li>`).join('')}
+            </ol>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Common Lookalikes</h4>
+            <div class="space-y-2">${lookalikesHtml}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. INITIALIZATION
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+
+      // Tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Drill controls
+      document.getElementById('photoModeToggle').addEventListener('change', () => {
+        loadSpecimenPhoto(currentTaxon);
+      });
+      document.getElementById('expertModeToggle').addEventListener('change', () => {
+        populateDropdowns(true);
+      });
+      document.getElementById('selectSubphylum').addEventListener('change', () => {
+        if (!document.getElementById('expertModeToggle').checked) populateDropdowns(true);
+      });
+      document.getElementById('selectClass').addEventListener('change', () => {
+        if (!document.getElementById('expertModeToggle').checked) populateDropdowns(true);
+      });
+      document.getElementById('revealNextClueBtn').addEventListener('click', () => {
+        if (revealedClues < 4) {
+          revealedClues += 1;
+          renderClues();
+        }
+      });
+      document.getElementById('nextPhotoBtn').addEventListener('click', () => {
+        if (fetchedPhotos.length > 0) {
+          currentPhotoIdx = (currentPhotoIdx + 1) % fetchedPhotos.length;
+          showCurrentPhoto();
+        }
+      });
+      document.getElementById('classificationForm').addEventListener('submit', handleClassificationSubmit);
+      document.getElementById('nextSpecimenBtn').addEventListener('click', startNewRound);
+      document.getElementById('skipSpecimenBtn').addEventListener('click', startNewRound);
+
+      // Stats controls
+      document.getElementById('statsSortSelect').addEventListener('change', renderStatsTab);
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        document.getElementById('resetConfirmBar').classList.remove('hidden');
+      });
+      document.getElementById('confirmResetNo').addEventListener('click', () => {
+        document.getElementById('resetConfirmBar').classList.add('hidden');
+      });
+      document.getElementById('confirmResetYes').addEventListener('click', () => {
+        srsData = {};
+        saveSRSData();
+        sessionScore = 0;
+        sessionStreak = 0;
+        lookalikeQueue = [];
+        document.getElementById('resetConfirmBar').classList.add('hidden');
+        updateHeaderStats();
+        renderStatsTab();
+        showToast('All progress and spaced-repetition intervals reset.', 'success');
+      });
+
+      // Tree controls
+      document.getElementById('expandAllTreeBtn').addEventListener('click', () => {
+        document.querySelectorAll('#treeContainer details').forEach(d => d.open = true);
+      });
+      document.getElementById('collapseAllTreeBtn').addEventListener('click', () => {
+        document.querySelectorAll('#treeContainer details').forEach(d => d.open = false);
+      });
+
+      initContrastTab();
+      startNewRound();
+    });
+  </script>
+</body>
+</html>
