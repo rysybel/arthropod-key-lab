@@ -102,6 +102,10 @@
         </nav>
 
         <div class="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+<select id="globalScopeSelect" aria-label="Order scope" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="core">23 Core Orders</option>
+            <option value="all">All Orders</option>
+          </select>
           <div class="text-right font-mono text-[11px] leading-tight">
             <div class="text-slate-500 dark:text-slate-400">DUE: <span id="headerDueCount" class="font-semibold text-amber-600 dark:text-amber-400">0</span></div>
             <div class="text-slate-500 dark:text-slate-400">SCORE: <span id="headerSessionScore" class="font-semibold text-emerald-700 dark:text-emerald-400">0</span></div>
@@ -135,6 +139,11 @@
             <input id="expertModeToggle" type="checkbox" class="sr-only peer" />
             <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
             <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Expert Free-Pick</span>
+          </label>
+<label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="commonNamesToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-sky-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Common Names</span>
           </label>
 <select id="subphylumFilterSelect" aria-label="Filter drill by subphylum" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="all">All Subphyla (23)</option>
@@ -1258,7 +1267,7 @@ const INAT_TAXON_IDS = {
 
    function getDueCount() {
       const now = Date.now();
-      return getAllTrackedOrders().filter(t => getTaxonStats(t.id).nextReview <= now).length;
+      return getVisibleOrders().filter(t => getTaxonStats(t.id).nextReview <= now).length;
     }
 
     function updateHeaderStats() {
@@ -1325,6 +1334,7 @@ const INAT_TAXON_IDS = {
 
     function populateDropdowns(keepSelection = false) {
       const expert = document.getElementById('expertModeToggle').checked;
+      const poolSource = getVisibleOrders();
       const subSel = document.getElementById('selectSubphylum');
       const clsSel = document.getElementById('selectClass');
       const ordSel = document.getElementById('selectOrder');
@@ -1333,51 +1343,57 @@ const INAT_TAXON_IDS = {
       const curCls = keepSelection ? clsSel.value : '';
       const curOrd = keepSelection ? ordSel.value : '';
 
-      // Subphyla
-      const subphyla = getUnique(TAXA.map(t => t.subphylum));
+      const subphyla = getUnique(poolSource.map(t => t.subphylum));
       subSel.innerHTML = '<option value="">Select Subphylum...</option>' +
         subphyla.map(s => `<option value="${s}">${s}</option>`).join('');
       if (subphyla.includes(curSub)) subSel.value = curSub;
 
-      // Classes
-      let classPool = TAXA;
+      let classPool = poolSource;
       if (!expert && subSel.value) classPool = classPool.filter(t => t.subphylum === subSel.value);
       const classes = getUnique(classPool.map(t => t.class));
       clsSel.innerHTML = '<option value="">Select Class...</option>' +
         classes.map(c => `<option value="${c}">${c}</option>`).join('');
       if (classes.includes(curCls)) clsSel.value = curCls;
 
-      // Orders
-      let orderPool = TAXA;
+      let orderPool = poolSource;
       if (!expert && clsSel.value) orderPool = orderPool.filter(t => t.class === clsSel.value);
       else if (!expert && subSel.value) orderPool = orderPool.filter(t => t.subphylum === subSel.value);
-      const orders = getUnique(orderPool.map(t => t.order));
+      const useCommon = document.getElementById('commonNamesToggle')?.checked;
+      const orderItems = getUnique(orderPool.map(t => t.order)).map(ordName => {
+        const entry = orderPool.find(t => t.order === ordName);
+        const hasCommon = entry && entry.commonName && entry.commonName.toLowerCase() !== ordName.toLowerCase();
+        return {
+          value: ordName,
+          label: useCommon && hasCommon ? entry.commonName : ordName
+        };
+      }).sort((a, b) => a.label.localeCompare(b.label));
+
       ordSel.innerHTML = '<option value="">Select Order...</option>' +
-        orders.map(o => `<option value="${o}">${o}</option>`).join('');
-      if (orders.includes(curOrd)) ordSel.value = curOrd;
+        orderItems.map(item => `<option value="${item.value}">${item.label}</option>`).join('');
+      if (orderItems.some(item => item.value === curOrd)) ordSel.value = curOrd;
     }
 
    function pickNextTaxon() {
+      const visibleOrders = getVisibleOrders();
       const filterEl = document.getElementById('subphylumFilterSelect');
       const selectedSubphylum = filterEl ? filterEl.value : 'all';
       const allowedTaxa = selectedSubphylum === 'all'
-        ? TAXA
-        : TAXA.filter(t => t.subphylum === selectedSubphylum);
+        ? visibleOrders
+        : visibleOrders.filter(t => t.subphylum === selectedSubphylum);
 
-      // Check lookalike queue first (only serve queued taxa matching the active filter)
       for (let i = 0; i < lookalikeQueue.length; i++) {
         lookalikeQueue[i].countdown -= 1;
       }
       const readyIdx = lookalikeQueue.findIndex(item => {
         if (item.countdown > 0) return false;
-        const t = TAXA.find(x => x.id === item.taxonId);
+        const t = visibleOrders.find(x => x.id === item.taxonId);
         return t && (selectedSubphylum === 'all' || t.subphylum === selectedSubphylum);
       });
       const badge = document.getElementById('lookalikeQueueBadge');
 
       if (readyIdx !== -1) {
         const queued = lookalikeQueue.splice(readyIdx, 1)[0];
-        const found = TAXA.find(t => t.id === queued.taxonId);
+        const found = visibleOrders.find(t => t.id === queued.taxonId);
         if (found) {
           badge.classList.remove('hidden');
           return found;
@@ -1385,7 +1401,6 @@ const INAT_TAXON_IDS = {
       }
       badge.classList.add('hidden');
 
-      // Otherwise prioritize due & low-accuracy taxa within the selected subphylum
       const now = Date.now();
       const filteredCandidates = allowedTaxa.filter(t => !currentTaxon || t.id !== currentTaxon.id);
       const candidates = filteredCandidates.length > 0 ? filteredCandidates : allowedTaxa;
@@ -1405,6 +1420,17 @@ const INAT_TAXON_IDS = {
     function renderClues() {
       const container = document.getElementById('cluesList');
       container.innerHTML = '';
+if (!currentTaxon.clues || currentTaxon.clues.length === 0) {
+        const notice = document.createElement('div');
+        notice.className = 'p-4 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm text-sky-900 dark:text-sky-200';
+        notice.innerHTML = '<div class="font-mono text-[11px] uppercase font-semibold mb-1">Photo-ID Only Round</div><div>No written diagnostic clues are stored for this order yet. Identify it from the live iNaturalist photo above (full 100 pts available).</div>';
+        container.appendChild(notice);
+        document.getElementById('revealNextClueBtn').disabled = true;
+        document.getElementById('revealNextClueBtn').classList.add('opacity-50');
+        revealedClues = 0;
+        updateMaxPts();
+        return;
+      }
       currentTaxon.clues.forEach((clueText, idx) => {
         const isUnlocked = idx < revealedClues;
         const div = document.createElement('div');
@@ -1450,7 +1476,7 @@ const INAT_TAXON_IDS = {
       const nextBtn = document.getElementById('nextPhotoBtn');
       const sourceTag = document.getElementById('specimenSourceTag');
 
-      if (!photoMode) {
+      if (!photoMode && taxon.isCore !== false) {
         container.classList.add('hidden');
         nextBtn.classList.add('hidden');
         sourceTag.textContent = 'KEY MODE';
@@ -1610,7 +1636,7 @@ const INAT_TAXON_IDS = {
       }
 
       // Check if user picked a known lookalike or enqueue one on miss
-      const guessedTaxon = TAXA.find(t => t.order === ordGuess);
+      const guessedTaxon = getVisibleOrders().find(t => t.order === ordGuess);
       let lookalikeNoteHtml = '';
       if (!isPerfect) {
         const matchedLookalike = guessedTaxon && currentTaxon.lookalikeIds.find(l => l.id === guessedTaxon.id);
@@ -1774,7 +1800,7 @@ const INAT_TAXON_IDS = {
       let mastered = 0;
       const now = Date.now();
 
-      const allOrders = getAllTrackedOrders();
+      const allOrders = getVisibleOrders();
       const rows = allOrders.map(t => {
         const s = getTaxonStats(t.id);
         totalAtt += s.attempts;
@@ -1829,7 +1855,7 @@ const INAT_TAXON_IDS = {
 
     function renderTreeTab() {
       const container = document.getElementById('treeContainer');
-      const allOrders = getAllTrackedOrders();
+      const allOrders = getVisibleOrders();
       const grouped = {};
       allOrders.forEach(t => {
         if (!grouped[t.subphylum]) grouped[t.subphylum] = {};
@@ -2012,8 +2038,33 @@ const INAT_TAXON_IDS = {
         ALL_ORDERS = TAXA;
       }
 
+      refreshScopeUI();
+    if (scopeMode === 'all' && !roundAnswered && ALL_ORDERS.length > TAXA.length) {
+      startNewRound();
+    }
+  }
+
+    function getOrderSource() {
+      return ALL_ORDERS.length ? ALL_ORDERS : TAXA;
+    }
+const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
+    let scopeMode = localStorage.getItem(SCOPE_STORAGE_KEY) === 'all' ? 'all' : 'core';
+
+    function getVisibleOrders() {
+      const all = getAllTrackedOrders();
+      return scopeMode === 'core' ? all.filter(t => t.isCore) : all;
+    }
+
+    function refreshScopeUI() {
+      const scopeSel = document.getElementById('globalScopeSelect');
+      if (scopeSel) scopeSel.value = scopeMode;
+
+      updateSubphylumFilterOptions();
+      populateDropdowns(false);
+
       const rankSel = document.getElementById('recallRankSelect');
       if (rankSel) populateRecallParents(rankSel.value);
+
       updateHeaderStats();
 
       const statsPanel = document.getElementById('tab-stats');
@@ -2023,10 +2074,18 @@ const INAT_TAXON_IDS = {
       if (treePanel && !treePanel.classList.contains('hidden')) renderTreeTab();
     }
 
-    function getOrderSource() {
-      return ALL_ORDERS.length ? ALL_ORDERS : TAXA;
-    }
+    function updateSubphylumFilterOptions() {
+      const filterEl = document.getElementById('subphylumFilterSelect');
+      if (!filterEl) return;
+      const prev = filterEl.value;
+      const visible = getVisibleOrders();
+      const subphyla = getUnique(visible.map(t => t.subphylum));
 
+      filterEl.innerHTML = `<option value="all">All Subphyla (${visible.length})</option>` +
+        subphyla.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      filterEl.value = subphyla.includes(prev) ? prev : 'all';
+    }
     function getAllTrackedOrders() {
       const seen = new Set(TAXA.map(t => t.order.toLowerCase()));
       const merged = TAXA.map(t => ({ ...t, isCore: true }));
@@ -2055,7 +2114,7 @@ const INAT_TAXON_IDS = {
     }
 
     function buildBranchMap(rank) {
-      const source = getOrderSource();
+      const source = getVisibleOrders();
       const map = {};
       if (rank === 'phylum') {
         map['Arthropoda'] = [...new Set(source.map(t => t.subphylum))].sort();
@@ -2326,6 +2385,14 @@ if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
       document.getElementById('expertModeToggle').addEventListener('change', () => {
         populateDropdowns(true);
       });
+const commonNamesToggle = document.getElementById('commonNamesToggle');
+      if (commonNamesToggle) {
+        commonNamesToggle.checked = localStorage.getItem('arthropod_common_names') === 'true';
+        commonNamesToggle.addEventListener('change', () => {
+          localStorage.setItem('arthropod_common_names', commonNamesToggle.checked ? 'true' : 'false');
+          populateDropdowns(true);
+        });
+      }
 document.getElementById('subphylumFilterSelect').addEventListener('change', () => {
         startNewRound();
       });
@@ -2382,6 +2449,17 @@ document.getElementById('subphylumFilterSelect').addEventListener('change', () =
       initContrastTab();
       initRecallTab();
       loadAllOrders();
+const globalScopeSel = document.getElementById('globalScopeSelect');
+      if (globalScopeSel) {
+        globalScopeSel.value = scopeMode;
+        globalScopeSel.addEventListener('change', () => {
+          scopeMode = globalScopeSel.value;
+          localStorage.setItem(SCOPE_STORAGE_KEY, scopeMode);
+          refreshScopeUI();
+          startNewRound();
+        });
+      }
+      refreshScopeUI();
       startNewRound();
     });
   </script>
