@@ -136,6 +136,13 @@
             <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
             <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Expert Free-Pick</span>
           </label>
+<select id="subphylumFilterSelect" aria-label="Filter drill by subphylum" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All Subphyla (23)</option>
+            <option value="Chelicerata">Chelicerata</option>
+            <option value="Myriapoda">Myriapoda</option>
+            <option value="Crustacea">Crustacea</option>
+            <option value="Hexapoda">Hexapoda</option>
+          </select>
         </div>
 
         <div class="flex items-center gap-3 font-mono text-xs">
@@ -1350,12 +1357,22 @@ const INAT_TAXON_IDS = {
       if (orders.includes(curOrd)) ordSel.value = curOrd;
     }
 
-    function pickNextTaxon() {
-      // Check lookalike queue first
+   function pickNextTaxon() {
+      const filterEl = document.getElementById('subphylumFilterSelect');
+      const selectedSubphylum = filterEl ? filterEl.value : 'all';
+      const allowedTaxa = selectedSubphylum === 'all'
+        ? TAXA
+        : TAXA.filter(t => t.subphylum === selectedSubphylum);
+
+      // Check lookalike queue first (only serve queued taxa matching the active filter)
       for (let i = 0; i < lookalikeQueue.length; i++) {
         lookalikeQueue[i].countdown -= 1;
       }
-      const readyIdx = lookalikeQueue.findIndex(item => item.countdown <= 0);
+      const readyIdx = lookalikeQueue.findIndex(item => {
+        if (item.countdown > 0) return false;
+        const t = TAXA.find(x => x.id === item.taxonId);
+        return t && (selectedSubphylum === 'all' || t.subphylum === selectedSubphylum);
+      });
       const badge = document.getElementById('lookalikeQueueBadge');
 
       if (readyIdx !== -1) {
@@ -1368,13 +1385,13 @@ const INAT_TAXON_IDS = {
       }
       badge.classList.add('hidden');
 
-      // Otherwise prioritize due & low-accuracy taxa
+      // Otherwise prioritize due & low-accuracy taxa within the selected subphylum
       const now = Date.now();
-      const candidates = TAXA.filter(t => !currentTaxon || t.id !== currentTaxon.id);
+      const filteredCandidates = allowedTaxa.filter(t => !currentTaxon || t.id !== currentTaxon.id);
+      const candidates = filteredCandidates.length > 0 ? filteredCandidates : allowedTaxa;
       const due = candidates.filter(t => getTaxonStats(t.id).nextReview <= now);
       const pool = due.length > 0 ? due : candidates;
 
-      // Slight weighting toward lower accuracy
       pool.sort((a, b) => {
         const sa = getTaxonStats(a.id);
         const sb = getTaxonStats(b.id);
@@ -2257,6 +2274,9 @@ if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
       });
       document.getElementById('expertModeToggle').addEventListener('change', () => {
         populateDropdowns(true);
+      });
+document.getElementById('subphylumFilterSelect').addEventListener('change', () => {
+        startNewRound();
       });
       document.getElementById('selectSubphylum').addEventListener('change', () => {
         if (!document.getElementById('expertModeToggle').checked) populateDropdowns(true);
