@@ -414,6 +414,31 @@
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script>
+const INAT_TAXON_IDS = {
+  "Araneae": 47118,
+  "Opiliones": 47367,
+  "Scorpiones": 48894,
+  "Solifugae": 47824,
+  "Acari": 52788,
+  "Pseudoscorpiones": 172373,
+  "Amblypygi": 49722,
+  "Scolopendromorpha": 53763,
+  "Julida": 82535,
+  "Isopoda": 48147,
+  "Decapoda": 47186,
+  "Amphipoda": 47628,
+  "Collembola": 49470,
+  "Diplura": 56215,
+  "Coleoptera": 47208,
+  "Diptera": 47822,
+  "Hymenoptera": 47201,
+  "Hemiptera": 47744,
+  "Lepidoptera": 47157,
+  "Odonata": 47792,
+  "Orthoptera": 47651,
+  "Blattodea": 81769,
+  "Trichoptera": 62164
+};
     // -------------------------------------------------------------------------
     // 1. CORE DATASET: 23 Arthropoda Taxa across 4 Extant Subphyla
     // -------------------------------------------------------------------------
@@ -1285,8 +1310,28 @@
       fetchedPhotos = [];
       currentPhotoIdx = 0;
 
-      const url = `https://api.inaturalist.org/v1/observations?taxon_name=${encodeURIComponent(taxon.iNatTaxonName)}&quality_grade=research&photos=true&per_page=5&order_by=votes`;
       try {
+        const orderKey = taxon.iNatTaxonName || taxon.scientificName;
+        const taxonId = taxon.inatId ?? INAT_TAXON_IDS[orderKey];
+
+        if (!Number.isInteger(taxonId)) {
+          throw new Error(
+            `Missing hardcoded iNaturalist taxon_id for "${orderKey}". ` +
+            `Refusing to fall back to taxon_name.`
+          );
+        }
+
+        const randomPage = Math.floor(Math.random() * 5) + 1;
+        const params = new URLSearchParams({
+          taxon_id: String(taxonId),
+          quality_grade: 'research',
+          photos: 'true',
+          per_page: '15',
+          page: String(randomPage),
+          order_by: 'votes'
+        });
+
+        const url = `https://api.inaturalist.org/v1/observations?${params.toString()}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error('Network response not ok');
         const data = await res.json();
@@ -1303,7 +1348,8 @@
         });
         showCurrentPhoto();
       } catch (err) {
-        status.textContent = 'Live photo unavailable (offline or API blocked). Use the progressive diagnostic clues below.';
+        console.error(err);
+        status.textContent = 'Live photo unavailable (offline, missing taxon_id, or API blocked). Use the progressive diagnostic clues below.';
         attr.textContent = 'Fallback: Key Mode active';
       }
     }
