@@ -1844,12 +1844,31 @@ if (!currentTaxon.clues || currentTaxon.clues.length === 0) {
         </div>
 
         <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs sm:text-sm">
-          <span class="font-mono text-[11px] uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Key Diagnostic Trait</span>
-          <p class="text-slate-800 dark:text-slate-200">${currentTaxon.keyTrait}</p>
-        </div>
+       <span class="font-mono text-[11px] uppercase text-slate-500 dark:text-slate-400 block mb-0.5">Key Diagnostic Trait</span>
+       <p id="feedbackKeyTraitText" class="text-slate-800 dark:text-slate-200">${currentTaxon.hasCustomTrait === false ? 'Fetching brief overview...' : currentTaxon.keyTrait}</p>
+       <a id="feedbackWikiLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-block mt-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400 hover:underline">Source: Wikipedia</a>
+     </div>
         ${lookalikeNoteHtml}
       `;
       card.classList.remove('hidden');
+
+if (currentTaxon.hasCustomTrait === false) {
+     const expectedOrder = currentTaxon.order;
+     fetchOrderSummary(expectedOrder).then(summary => {
+       const traitEl = document.getElementById('feedbackKeyTraitText');
+       const linkEl = document.getElementById('feedbackWikiLink');
+       if (!traitEl || !currentTaxon || currentTaxon.order !== expectedOrder) return;
+       if (summary) {
+         traitEl.textContent = summary.text;
+         if (linkEl) {
+           linkEl.href = summary.url;
+           linkEl.classList.remove('hidden');
+         }
+       } else {
+         traitEl.textContent = 'No custom diagnostic note written for this order yet.';
+       }
+     });
+   }
 
       document.getElementById('submitAnswerBtn').classList.add('hidden');
       document.getElementById('nextSpecimenBtn').classList.remove('hidden');
@@ -2243,6 +2262,33 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
 
       filterEl.value = subphyla.includes(prev) ? prev : 'all';
     }
+    // Add custom diagnostic notes for any non-core order from arthropod_orders.json
+    const EXTRA_ORDER_TRAITS = {
+      Opilioacarida: 'Primitive, harvestman-like mites with long legs, leathery segmented abdomens, and 2 to 3 pairs of eyes.'
+    };
+
+    const wikiSummaryCache = {};
+
+    async function fetchOrderSummary(orderName) {
+      if (wikiSummaryCache[orderName]) return wikiSummaryCache[orderName];
+      try {
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(orderName)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!data || !data.extract) return null;
+        // Keep the summary concise (first 2 sentences)
+        const sentences = data.extract.match(/[^.!?]+[.!?]+/g) || [data.extract];
+        const summary = {
+          text: sentences.slice(0, 2).join(' ').trim(),
+          url: data.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${encodeURIComponent(orderName)}`
+        };
+        wikiSummaryCache[orderName] = summary;
+        return summary;
+      } catch (err) {
+        return null;
+      }
+    }
+
     function getAllTrackedOrders() {
       const seen = new Set(TAXA.map(t => t.order.toLowerCase()));
       const merged = TAXA.map(t => ({ ...t, isCore: true }));
@@ -2252,6 +2298,7 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
         const key = o.order.toLowerCase();
         if (seen.has(key)) return;
         seen.add(key);
+        const customTrait = o.keyTrait || EXTRA_ORDER_TRAITS[o.order] || '';
         merged.push({
           id: `order_${key.replace(/[^a-z0-9]+/g, '_')}`,
           scientificName: o.order,
@@ -2261,121 +2308,14 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
           order: o.order,
           inatId: o.inatId || null,
           isCore: false,
+          hasCustomTrait: Boolean(customTrait),
           clues: [],
-          keyTrait: 'Loaded from arthropod_orders.json. No diagnostic clues written yet.',
+          keyTrait: customTrait || 'Loaded from arthropod_orders.json. No diagnostic clues written yet.',
           lookalikeIds: []
         });
       });
 
       return merged;
-    }
-function isCommonNamesOn() {
-      const recallToggle = document.getElementById('recallCommonNamesToggle');
-      if (recallToggle) return recallToggle.checked;
-      const drillToggle = document.getElementById('commonNamesToggle');
-      if (drillToggle) return drillToggle.checked;
-      return localStorage.getItem('arthropod_common_names') === 'true';
-    }
-
-    const RANK_COMMON_NAMES = {
-      phylum: {
-        // Subphyla shown under Phylum Arthropoda
-        Chelicerata: 'Chelicerates',
-        Myriapoda: 'Myriapods',
-        Crustacea: 'Crustaceans',
-        Hexapoda: 'Hexapods'
-      },
-      subphylum: {
-        // Classes shown under Subphyla
-        Arachnida: 'Arachnids',
-        Chilopoda: 'Centipedes',
-        Diplopoda: 'Millipedes',
-        Insecta: 'Insects'
-        // Malacostraca and Entognatha stay scientific (no standard common name)
-      },
-      order: {
-        // Families shown under Orders (EXTRA_CHILDREN.order)
-        // Araneae
-        Theridiidae: 'Comb-footed Spiders',
-        Lycosidae: 'Wolf Spiders',
-        Salticidae: 'Jumping Spiders',
-        Araneidae: 'Orb-weaver Spiders',
-        Thomisidae: 'Crab Spiders',
-        // Scorpiones
-        Buthidae: 'Thick-tailed Scorpions',
-        Scorpionidae: 'Burrowing Scorpions',
-        // Vaejovidae stays scientific (no standard common name)
-        // Coleoptera
-        Carabidae: 'Ground Beetles',
-        Tenebrionidae: 'Darkling Beetles',
-        Scarabaeidae: 'Scarab Beetles',
-        Curculionidae: 'Weevils',
-        Staphylinidae: 'Rove Beetles',
-        Coccinellidae: 'Ladybugs',
-        // Hymenoptera
-        Formicidae: 'Ants',
-        Apidae: 'Bees',
-        Vespidae: 'Paper Wasps and Hornets',
-        Ichneumonidae: 'Ichneumon Wasps',
-        // Diptera
-        Muscidae: 'House Flies',
-        Culicidae: 'Mosquitoes',
-        Drosophilidae: 'Fruit Flies',
-        Syrphidae: 'Hover Flies',
-        Tipulidae: 'Crane Flies',
-        // Lepidoptera
-        Nymphalidae: 'Brush-footed Butterflies',
-        Papilionidae: 'Swallowtail Butterflies',
-        Noctuidae: 'Owlet Moths',
-        Geometridae: 'Inchworm Moths',
-        // Isopoda
-        Armadillidiidae: 'Pillbugs',
-        Porcellionidae: 'Sowbugs',
-        Oniscidae: 'Woodlice',
-        // Amphipoda
-        Talitridae: 'Beach Hoppers'
-        // Crangonyctidae and Gammaridae stay scientific (no standard common name)
-      }
-    };
-
-    function getRecallDisplayName(rank, sciName) {
-      if (!isCommonNamesOn()) return sciName;
-      if (rank === 'class') {
-        const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
-        const hasCommon = entry && entry.commonName && entry.commonName.toLowerCase() !== sciName.toLowerCase();
-        return hasCommon ? entry.commonName : sciName;
-      }
-      const rankMap = RANK_COMMON_NAMES[rank];
-      return (rankMap && rankMap[sciName]) ? rankMap[sciName] : sciName;
-    }
-
-    function getRecallAliasMap(rank, names) {
-      // Maps lowercase accepted input (scientific name OR common name) -> canonical scientific name
-      const aliasMap = new Map();
-      const rankMap = RANK_COMMON_NAMES[rank];
-
-      names.forEach(sciName => {
-        aliasMap.set(sciName.toLowerCase(), sciName);
-        if (rank === 'class') {
-          const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
-          if (entry && entry.commonName) {
-            aliasMap.set(entry.commonName.toLowerCase(), sciName);
-          }
-        } else if (rankMap && rankMap[sciName]) {
-          aliasMap.set(rankMap[sciName].toLowerCase(), sciName);
-        }
-      });
-      return aliasMap;
-    }
-
-    function syncCommonNamesToggles(enabled) {
-      localStorage.setItem('arthropod_common_names', enabled ? 'true' : 'false');
-      const drillToggle = document.getElementById('commonNamesToggle');
-      const recallToggle = document.getElementById('recallCommonNamesToggle');
-      if (drillToggle) drillToggle.checked = enabled;
-      if (recallToggle) recallToggle.checked = enabled;
-      populateDropdowns(true);
-      if (recallState && recallState.expected.length) renderRecallChips();
     }
     function buildBranchMap(rank) {
       const source = getVisibleOrders();
