@@ -1202,9 +1202,128 @@ const INAT_TAXON_IDS = {
           ['Mouthparts', 'Coiled siphoning proboscis', 'Reduced (long palps)'],
           ['Resting wings', 'Flat, roof-like, or upright', 'Held sharply tent-like'],
           ['Larvae', 'Mostly terrestrial caterpillars', 'Aquatic case-builders']
-        ]
-      }
-    ];
+    ]
+   },
+   {
+     idA: 'isopoda', idB: 'amphipoda',
+     prompt: 'What body-shape difference immediately separates Isopods from Amphipods?',
+     options: [
+       { text: 'Isopods are flattened top-to-bottom (dorsoventrally); amphipods are compressed side-to-side (laterally)', correct: true },
+       { text: 'Isopods have a dorsal carapace while amphipods do not', correct: false },
+       { text: 'Amphipods have 5 pairs of walking legs while isopods have 7 pairs', correct: false },
+       { text: 'Isopods have 1 pair of antennae while amphipods have 2 pairs', correct: false }
+     ],
+     explanation: 'Both are carapace-less crustaceans with 7 pairs of thoracic legs and 2 pairs of antennae. Compression axis is the quickest field check.',
+     rows: [
+       ['Body cross-section', 'Dorsoventrally flattened (wide)', 'Laterally compressed (narrow/curved)'],
+       ['Thoracic legs', '7 similar pairs', '7 pairs of varied shapes/orientations'],
+       ['Abdomen', 'Flattened respiratory pleopods', 'Swimming pleopods + jumping uropods'],
+       ['Typical habit', 'Walking / crawling flat', 'Side-swimming or hopping']
+     ]
+   },
+   {
+     idA: 'thelyphonida', idB: 'schizomida',
+     prompt: 'How do you separate Vinegaroons (Thelyphonida) from Short-tailed Whip Scorpions (Schizomida)?',
+     options: [
+       { text: 'Thelyphonida are larger with a long multi-segmented whip tail; Schizomida are smaller with a short 3 to 4 segment flagellum and divided carapace', correct: true },
+       { text: 'Schizomida possess a venomous stinger on the tail', correct: false },
+       { text: 'Thelyphonida lack sensory whip-like first legs', correct: false },
+       { text: 'Schizomida spray acetic acid from rear glands', correct: false }
+     ],
+     explanation: 'Both have raptorial pedipalps and sensory first legs, but Thelyphonida carry a long multi-segmented whip tail, whereas Schizomida have a short flagellum and a three-plate carapace.',
+     rows: [
+       ['Flagellum (tail)', 'Long, slender, multi-segmented', 'Very short (3 to 4 segments or bulbous)'],
+       ['Carapace', 'Single undivided shield', 'Divided into 3 plates'],
+       ['Defense', 'Sprays acetic acid', 'Short defensive escape; no long whip'],
+       ['Relative size', 'Medium to large, dark', 'Small, pale to brownish']
+     ]
+   },
+   {
+     idA: 'thelyphonida', idB: 'scorpiones',
+     prompt: 'Which trait separates a Vinegaroon (Thelyphonida) from a true Scorpion (Scorpiones)?',
+     options: [
+       { text: 'Vinegaroons have a thin non-stinging whip tail, antenniform first legs, and no ventral pectines', correct: true },
+       { text: 'Vinegaroons have 6 walking legs instead of 8', correct: false },
+       { text: 'Scorpions lack enlarged pedipalps', correct: false },
+       { text: 'Vinegaroons possess silk spinnerets', correct: false }
+     ],
+     explanation: 'Scorpions have a thick segmented metasoma ending in a venomous stinger and ventral comb-like pectines. Thelyphonida have a thin non-stinging whip flagellum and use their long first legs as feelers.',
+     rows: [
+       ['Tail / Telson', 'Thin whip flagellum, no stinger', 'Thick metasoma + venomous stinger'],
+       ['First pair of legs', 'Elongated, whip-like sensory feelers', 'Walking legs'],
+       ['Ventral pectines', 'Absent', 'Present behind last legs'],
+       ['Chemical defense', 'Sprays acetic acid', 'Injects venom']
+     ]
+   },
+   {
+     idA: 'amblypygi', idB: 'araneae',
+     prompt: 'What cleanly separates a Tailless Whip Scorpion (Amblypygi) from a Spider (Araneae)?',
+     options: [
+       { text: 'Amblypygi have spiny raptorial pedipalps, whip-like first legs, and no silk spinnerets or venom', correct: true },
+       { text: 'Amblypygi have a segmented stinging tail', correct: false },
+       { text: 'Spiders lack a constriction between prosoma and opisthosoma', correct: false },
+       { text: 'Amblypygi have antennae on the head', correct: false }
+     ],
+     explanation: 'Both have a narrow constriction between body regions and 8 legs, but Amblypygi lack spinnerets and venom glands and carry long folding spiny pedipalps plus extremely elongated sensory first legs.',
+     rows: [
+       ['Pedipalps', 'Spiny, folding raptorial arms', 'Leg-like (non-raptorial)'],
+       ['First pair of legs', 'Extremely long whip-like feelers', 'Walking legs'],
+       ['Silk spinnerets', 'Absent', 'Present at rear of opisthosoma'],
+       ['Venom glands', 'Absent', 'Present in chelicerae']
+     ]
+   },
+   {
+     idA: 'araneae', idB: 'solifugae',
+     prompt: 'What separates a Camel Spider (Solifugae) from a true Spider (Araneae)?',
+     options: [
+       { text: 'Massive two-segmented forward chelicerae, malleoli on the fourth legs, and no spinnerets or narrow pedicel', correct: true },
+       { text: 'Presence of silk spinnerets at the rear of the abdomen', correct: false },
+       { text: 'Venom glands located inside the chelicerae', correct: false },
+       { text: 'Only 3 pairs of walking legs', correct: false }
+     ],
+     explanation: 'Solifuges look spider-like at a glance, especially with long leg-like pedipalps, but they have huge vertical-articulating chelicerae, sensory malleoli on leg IV, no narrow pedicel, and no silk or venom.',
+     rows: [
+       ['Chelicerae', 'Enormous, two-segmented forward jaws', 'Fanged, usually smaller, with venom'],
+       ['Waist', 'Broadly joined (no narrow pedicel)', 'Narrow pinched pedicel'],
+       ['Sensory organs', 'Racket-shaped malleoli on leg IV', 'None'],
+       ['Silk / Venom', 'Both absent', 'Both present']
+     ]
+   },
+   {
+     idA: 'ricinulei', idB: 'acari',
+     prompt: 'Which diagnostic feature separates a Hooded Tick-spider (Ricinulei) from a Mite or Tick (Acari)?',
+     options: [
+       { text: 'A hinged anterior plate (cucullus) covering the mouthparts and visible opisthosomal segmentation', correct: true },
+       { text: 'Six-legged adult stage', correct: false },
+       { text: 'Presence of posterior silk spinnerets', correct: false },
+       { text: 'Complete lack of an exoskeleton', correct: false }
+     ],
+     explanation: 'Acari have a fused, unsegmented idiosoma paired with a movable anterior gnathosoma. Ricinulei are heavily armored with a hinged cucullus hood over the mouthparts and visible abdominal segmentation.',
+     rows: [
+       ['Anterior mouthparts', 'Covered by hinged cucullus hood', 'Movable false-head (gnathosoma)'],
+       ['Abdomen', 'Visibly segmented', 'Unsegmented fused idiosoma'],
+       ['Male leg III', 'Modified into copulatory organ', 'Unmodified walking leg'],
+       ['Coupling lock', 'Locking prosoma-opisthosoma coupling', 'None']
+     ]
+   },
+   {
+     idA: 'orthoptera', idB: 'blattodea',
+     prompt: 'How do you distinguish Grasshoppers and Crickets (Orthoptera) from Cockroaches (Blattodea)?',
+     options: [
+       { text: 'Orthoptera have greatly enlarged jumping hind legs and a saddle-shaped pronotum', correct: true },
+       { text: 'Blattodea have complete metamorphosis while Orthoptera are incomplete', correct: false },
+       { text: 'Orthoptera lack chewing mouthparts', correct: false },
+       { text: 'Blattodea lack abdominal cerci', correct: false }
+     ],
+     explanation: 'Both have chewing mouthparts and incomplete metamorphosis. Orthoptera are built for jumping with muscular hind femora and a saddle-shaped pronotum; cockroaches are flattened runners with a shield-like pronotum hiding the head.',
+     rows: [
+       ['Hind legs', 'Enlarged, muscular (saltatorial)', 'Spiny running legs (cursorial)'],
+       ['Pronotum', 'Saddle-shaped over thorax', 'Broad flat shield hiding the head'],
+       ['Body shape', 'Usually laterally deeper', 'Oval and dorsoventrally flattened'],
+       ['Metamorphosis', 'Incomplete (hemimetabolous)', 'Incomplete (hemimetabolous)']
+     ]
+   }
+ ];
 
     // -------------------------------------------------------------------------
     // 2. STATE & PERSISTENCE (SM-2 Inspired Spaced Repetition in localStorage)
@@ -2124,16 +2243,83 @@ function isCommonNamesOn() {
       return localStorage.getItem('arthropod_common_names') === 'true';
     }
 
+    const RANK_COMMON_NAMES = {
+      phylum: {
+        // Subphyla shown under Phylum Arthropoda
+        Chelicerata: 'Chelicerates',
+        Myriapoda: 'Myriapods',
+        Crustacea: 'Crustaceans',
+        Hexapoda: 'Hexapods'
+      },
+      subphylum: {
+        // Classes shown under Subphyla
+        Arachnida: 'Arachnids',
+        Chilopoda: 'Centipedes',
+        Diplopoda: 'Millipedes',
+        Insecta: 'Insects'
+        // Malacostraca and Entognatha stay scientific (no standard common name)
+      },
+      order: {
+        // Families shown under Orders (EXTRA_CHILDREN.order)
+        // Araneae
+        Theridiidae: 'Comb-footed Spiders',
+        Lycosidae: 'Wolf Spiders',
+        Salticidae: 'Jumping Spiders',
+        Araneidae: 'Orb-weaver Spiders',
+        Thomisidae: 'Crab Spiders',
+        // Scorpiones
+        Buthidae: 'Thick-tailed Scorpions',
+        Scorpionidae: 'Burrowing Scorpions',
+        // Vaejovidae stays scientific (no standard common name)
+        // Coleoptera
+        Carabidae: 'Ground Beetles',
+        Tenebrionidae: 'Darkling Beetles',
+        Scarabaeidae: 'Scarab Beetles',
+        Curculionidae: 'Weevils',
+        Staphylinidae: 'Rove Beetles',
+        Coccinellidae: 'Ladybugs',
+        // Hymenoptera
+        Formicidae: 'Ants',
+        Apidae: 'Bees',
+        Vespidae: 'Paper Wasps and Hornets',
+        Ichneumonidae: 'Ichneumon Wasps',
+        // Diptera
+        Muscidae: 'House Flies',
+        Culicidae: 'Mosquitoes',
+        Drosophilidae: 'Fruit Flies',
+        Syrphidae: 'Hover Flies',
+        Tipulidae: 'Crane Flies',
+        // Lepidoptera
+        Nymphalidae: 'Brush-footed Butterflies',
+        Papilionidae: 'Swallowtail Butterflies',
+        Noctuidae: 'Owlet Moths',
+        Geometridae: 'Inchworm Moths',
+        // Isopoda
+        Armadillidiidae: 'Pillbugs',
+        Porcellionidae: 'Sowbugs',
+        Oniscidae: 'Woodlice',
+        // Amphipoda
+        Talitridae: 'Beach Hoppers'
+        // Crangonyctidae and Gammaridae stay scientific (no standard common name)
+      }
+    };
+
     function getRecallDisplayName(rank, sciName) {
-      if (!isCommonNamesOn() || rank !== 'class') return sciName;
-      const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
-      const hasCommon = entry && entry.commonName && entry.commonName.toLowerCase() !== sciName.toLowerCase();
-      return hasCommon ? entry.commonName : sciName;
+      if (!isCommonNamesOn()) return sciName;
+      if (rank === 'class') {
+        const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
+        const hasCommon = entry && entry.commonName && entry.commonName.toLowerCase() !== sciName.toLowerCase();
+        return hasCommon ? entry.commonName : sciName;
+      }
+      const rankMap = RANK_COMMON_NAMES[rank];
+      return (rankMap && rankMap[sciName]) ? rankMap[sciName] : sciName;
     }
 
     function getRecallAliasMap(rank, names) {
       // Maps lowercase accepted input (scientific name OR common name) -> canonical scientific name
       const aliasMap = new Map();
+      const rankMap = RANK_COMMON_NAMES[rank];
+
       names.forEach(sciName => {
         aliasMap.set(sciName.toLowerCase(), sciName);
         if (rank === 'class') {
@@ -2141,6 +2327,8 @@ function isCommonNamesOn() {
           if (entry && entry.commonName) {
             aliasMap.set(entry.commonName.toLowerCase(), sciName);
           }
+        } else if (rankMap && rankMap[sciName]) {
+          aliasMap.set(rankMap[sciName].toLowerCase(), sciName);
         }
       });
       return aliasMap;
