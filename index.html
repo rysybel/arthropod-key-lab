@@ -1899,18 +1899,39 @@ const INAT_TAXON_IDS = {
       hintIndex: 0
     };
 
+   let ALL_ORDERS = [];
+
+    async function loadAllOrders() {
+      try {
+        const res = await fetch('./arthropod_orders.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        ALL_ORDERS = await res.json();
+        // Refresh Branch Recall dropdowns once full order list loads
+        const rankSel = document.getElementById('recallRankSelect');
+        if (rankSel) populateRecallParents(rankSel.value);
+      } catch (err) {
+        console.warn('Could not load arthropod_orders.json; falling back to 23 core taxa.', err);
+        ALL_ORDERS = TAXA;
+      }
+    }
+
+    function getOrderSource() {
+      return ALL_ORDERS.length ? ALL_ORDERS : TAXA;
+    }
+
     function buildBranchMap(rank) {
+      const source = getOrderSource();
       const map = {};
       if (rank === 'phylum') {
-        map['Arthropoda'] = [...new Set(TAXA.map(t => t.subphylum))].sort();
+        map['Arthropoda'] = [...new Set(source.map(t => t.subphylum))].sort();
       } else if (rank === 'subphylum') {
-        TAXA.forEach(t => {
+        source.forEach(t => {
           if (!map[t.subphylum]) map[t.subphylum] = new Set();
           map[t.subphylum].add(t.class);
         });
         Object.keys(map).forEach(k => map[k] = [...map[k]].sort());
       } else if (rank === 'class') {
-        TAXA.forEach(t => {
+        source.forEach(t => {
           if (!map[t.class]) map[t.class] = new Set();
           map[t.class].add(t.order);
         });
@@ -2207,6 +2228,7 @@ if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
 
       initContrastTab();
       initRecallTab();
+      loadAllOrders();
       startNewRound();
     });
   </script>
