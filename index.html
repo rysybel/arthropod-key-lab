@@ -2786,10 +2786,7 @@ const recallCommonToggle = document.getElementById('recallCommonNamesToggle');
 
       let metaLine = 'Not completed yet';
       if (stats.attempts > 0) {
-        const missedText = stats.lastMissed && stats.lastMissed.length
-          ? ` | Last missed: ${stats.lastMissed.join(', ')}`
-          : '';
-        metaLine = `Best: ${stats.bestFound}/${stats.total} | Clean clears: ${stats.cleanClears}/${stats.attempts} | Streak: ${stats.streak}${missedText}`;
+        metaLine = `Best: ${stats.bestFound}/${stats.total} | Clean clears: ${stats.cleanClears}/${stats.attempts} | Streak: ${stats.streak}`;${stats.total} | Clean clears: ${stats.cleanClears}/${stats.attempts} | Streak: ${stats.streak}${missedText}`;
       }
 
       banner.innerHTML =
