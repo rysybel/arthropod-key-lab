@@ -2414,7 +2414,7 @@ const treePhotoCache = {};
           </div>
 
          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm">
-         <div class="font-mono text-[11px] uppercase text-emerald-800 dark:text-emerald-300 font-semibold mb-0.5">Key Diagnostic Trait</div>
+         <div class="font-mono text-[11px] uppercase ${t.hasCustomTrait === false ? 'text-slate-500 dark:text-slate-400' : 'text-emerald-800 dark:text-emerald-300'} font-semibold mb-0.5">${t.hasCustomTrait === false ? 'Overview (Wikipedia Fallback, No Key Trait Yet)' : 'Key Diagnostic Trait'}</div>
          <p id="treeKeyTraitText" class="text-slate-800 dark:text-slate-100">${t.hasCustomTrait === false ? 'Fetching brief overview...' : t.keyTrait}</p>
          <a id="treeWikiLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-block mt-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400 hover:underline">Source: Wikipedia</a>
        </div>
@@ -2623,47 +2623,140 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     }
     // Add custom diagnostic notes for any non-core order from arthropod_orders.json
     const EXTRA_ORDER_TRAITS = {
-      const EXTRA_ORDER_TRAITS = {
-      // Existing entry
+      // ---------- CHELICERATA ----------
+      Holothyrida: 'Heavily sclerotized parasitiform mites (roughly 2 to 7 mm) with free coxae and larvae retaining vestigial legs IV. Distinguished by dorsolateral secretory orifices called Thon\'s organ.',
+      Ixodida: 'Parasitiform mites with a toothed anterior hypostome and a sensory Haller\'s organ on tarsus I. Hard ticks (Ixodidae) bear a dorsal scutum; soft ticks (Argasidae) lack one.',
+      Mesostigmata: 'Parasitiform mites with free coxae, stigmatal pores near the leg coxae, and typically a ventral tritosternum. Lacking eyes, trichobothria, and solenidia; males bear a sternal gonopore and cheliceral spermadactyl.',
       Opilioacarida: 'Primitive, harvestman-like mites with long legs, leathery segmented abdomens, and 2 to 3 pairs of eyes.',
-
-      // Chelicerata: Acari & Xiphosura
-      Ixodida: 'Obligate blood-feeding parasitiform mites with a toothed anterior hypostome and a sensory Haller\'s organ on tarsus I. Hard ticks (Ixodidae) bear a dorsal scutum, while soft ticks (Argasidae) lack one.',
-      Holothyrida: 'Heavily sclerotized, scavenging parasitiform mites (roughly 2 to 7 mm) with free coxae and larvae retaining vestigial legs IV. Distinguished by dorsolateral secretory orifices called Thon\'s organ.',
-      Mesostigmata: 'Parasitiform mites with free coxae, stigmatal pores near the leg coxae, and typically a ventral tritosternum. They lack eyes, trichobothria, and solenidia; males bear a sternal gonopore and cheliceral spermadactyl.',
-      Trombidiformes: 'Acariform mites with coxae fused to the ventral body wall. Stigmata are absent or located on the gnathosoma (basis capituli) with peritremes.',
+      Pantopoda: 'Sea spiders: marine chelicerates with an extremely reduced, narrow trunk and four (occasionally five or six) pairs of very long walking legs containing extensions of the gut. Head bears a tubular proboscis, chelifores, palps, and specialized egg-carrying ovigers.',
       Sarcoptiformes: 'Acariform mites with fused ventral coxae and undivided tarsi. Adult oribatids are typically dark and sclerotized with distinct epimeral, genital, and anal plates, concealed small palps, and antero-dorsal trichobothria.',
-      Xiphosura: 'Marine chelicerates with a broad prosomal shield and a long, mobile caudal spine (telson) used to push themselves upright. Only four extant species remain, all in family Limulidae.',
+      Trombidiformes: 'Acariform mites with coxae fused to the ventral body wall. Stigmata are absent or located on the gnathosoma (basis capituli) with peritremes.',
+      Uropygi: 'Synonym of Thelyphonida: medium to large dark arachnids with massive spiny raptorial pedipalps, long antenniform sensory first legs, and a long slender multi-segmented whip tail (no stinger).',
+      Xiphosurida: 'Horseshoe crabs: broad, dome-shaped prosomal shield covering five pairs of walking legs (most chelate), hinged opisthosoma with book gills, and a long rigid caudal spine (telson).',
 
-      // Myriapoda: Chilopoda & Diplopoda
-      Scutigeromorpha: 'Fast-running centipedes with 15 pairs of extremely long legs, antennae roughly as long as the body, and compound eyes on the sides of the head.',
-      Lithobiomorpha: 'Fast-running centipedes with 15 pairs of walking legs and simple lateral ocelli (or eyeless) rather than compound eyes.',
-      Geophilomorpha: 'Elongate, eyeless soil centipedes with short legs and 31 to 181 leg pairs. They develop epimorphically, hatching with the adult number of segments and legs.',
-      Craterostigmomorpha: 'Small Southern Hemisphere centipede order containing a single extant species (Craterostigmus tasmanianus), restricted to Tasmania and New Zealand.',
-      Polyxenida: 'Basal, soft-bodied millipedes under 7 mm long with non-calcified body segments decorated with tufts of defensive bristles.',
-      Glomerida: 'Northern pill millipedes (about 5 to 20 mm) with 12 body segments and 17 to 19 pairs of legs. Adult males bear enlarged rear legs (telopods) used in mating.',
-      Polydesmida: 'Eyeless, flat-backed millipedes with 19 to 21 segments (mostly 20) that usually bear lateral paranota and lack a dorsal groove. Repugnatorial glands with ozopores emit defensive compounds such as hydrogen cyanide.',
-      Spirobolida: 'Smooth, cylindrical millipedes with 30 to 60 segments, no paranota, and one pair of legs on each of the first five segments. Identified by a distinct labral suture extending upward from the mouthparts.',
-      Spirostreptida: 'Cylindrical millipedes with 30 to 90 segments and no paranota. Unlike Julida, the first pair of legs in adult males is never modified, and order confirmation uses mouthpart characters.',
+      // ---------- CRUSTACEA: BRANCHIOPODA ----------
+      Anomopoda: 'Waterfleas with a bivalved carapace enclosing the trunk (head exposed), five or six pairs of morphologically diverse thoracic limbs, and large biramous second antennae for swimming.',
+      Anostraca: 'Fairy and brine shrimp: elongate, translucent trunk lacking any carapace, with stalked compound eyes and typically 11 pairs of leaf-like phyllopodous swimming legs; usually swims upside down.',
+      Ctenopoda: 'Filter-feeding waterfleas with a bivalved carapace enclosing six pairs of similar, comb-like (ctenopod) thoracic limbs.',
+      Cyclestherida: 'Clam shrimp with a laterally compressed, rounded bivalved carapace enclosing both head and trunk, bearing a single fused median compound eye and 16 pairs of trunk limbs.',
+      Haplopoda: 'Predatory, nearly transparent waterfleas with a much-reduced dorsal brood-pouch carapace, elongated abdomen, and four pairs of long, jointed, non-leaf-like grasping legs.',
+      Laevicaudata: 'Smooth clam shrimp: bivalved carapace lacking concentric growth lines and leaving the large, hinged head exposed when swimming; trunk bears 10 to 12 pairs of limbs.',
+      Notostraca: 'Tadpole shrimp: broad, flat horseshoe-shaped dorsal carapace covering the anterior trunk, paired sessile compound eyes close together on top of the shield, and two long thread-like caudal rami.',
+      Onychopoda: 'Predatory waterfleas with a reduced carapace serving mainly as a dorsal brood pouch, a single huge compound eye filling the head, and four pairs of grasping legs ending in claw-like tips.',
+      Spinicaudata: 'Spiny clam shrimp: bivalved carapace marked with concentric growth lines that encloses the entire body including the head, with 16 to 32 pairs of trunk limbs and a rostrum.',
 
-      // Hexapoda: Entognatha & Insecta
+      // ---------- CRUSTACEA: CEPHALOCARIDA ----------
+      Brachypoda: 'Horseshoe shrimp: minute, blind, elongate crustaceans with a large horseshoe-shaped head shield, no abdominal appendages, and 8 to 9 pairs of nearly identical biramous triramous-like trunk limbs with flattened pseudepipods.',
+
+      // ---------- CRUSTACEA: HEXANAUPLIA (BARNACLES & COPEPODS) ----------
+      Balanomorpha: 'Symmetrical sessile acorn barnacles: stalkless body enclosed by a symmetrical wall of fused calcareous plates (typically 4 to 8) topped by paired hinged opercular plates (terga and scuta).',
+      Calanoida: 'Free-living copepods with the major body articulation (podoplean vs gymnoplean) situated behind the fifth thoracic segment (prosome–urosome boundary), long first antennae (often equal to or longer than the body), and a distinct narrow urosome.',
+      Calanticomorpha: 'Stalked (pedunculate) barnacles with a scaly or naked flexible stalk supporting a capitulum armored with calcareous plates arranged in multiple whorls, including distinct basal lateral plates.',
+      Cryptophialida: 'Burrowing acrothoracican barnacles: minute, shell-less, sac-like females housed inside calcareous substrates, possessing a slit-like mantle aperture, reduced mouthparts, and three pairs of terminal cirri.',
+      Cyclopoida: 'Copepods with the major body articulation between the fourth and fifth thoracic segments (prosome broader than urosome), first antennae shorter than the prosome, and females typically carrying paired lateral egg sacs.',
+      Dendrogastrida: 'Endoparasitic ascothoracican crustaceans lacking calcareous plates; body enclosed in a much-expanded, often branched or lobed bivalved carapace wrapping around the host\'s body cavity.',
+      Gelyelloida: 'Tiny (300 to 400 µm), nearly cylindrical, posteriorly tapering copepods with 11 body segments (the last as long as the previous two combined). The fourth and fifth pairs of legs are completely absent.',
+      Harpacticoida: 'Typically worm-like, slender copepods with the major articulation between the fourth and fifth thoracic segments, a very weak taper between prosome and urosome, and short first antennae (usually fewer than 10 segments).',
+      Iblomorpha: 'Stalked barnacles with a chitinous (poorly or uncalcified) capitulum bearing only four weakly mineralized plates (paired scuta and terga) and a hairy, flexible peduncle.',
+      Laurida: 'Endoparasitic ascothoracican crustaceans with a swollen, sac-like carapace lacking calcareous plates, short segmented trunk, and reduced thoracic appendages.',
+      Lithoglyptida: 'Burrowing acrothoracican barnacles lacking calcareous shell plates; sac-like females bear a slit-like aperture, a distinct toothed opercular area, and three to four pairs of terminal cirri.',
+      Misophrioida: 'Copepods with the major articulation between the fifth and sixth thoracic segments (gymnoplean), a dorsal carapace-like shield extending over the first pedigerous somite, and biramous second antennae.',
+      Monstrilloida: 'Copepods whose free-living adults completely lack second antennae, mandibles, maxillae, and maxillipeds (no functional mouthparts), leaving only forward-pointing first antennae and four pairs of swimming legs.',
+      Mormonilloida: 'Small, translucent planktonic copepods with the major articulation between the fourth and fifth thoracic segments, a slender un-tapered body, and long bristled first antennae of only 3 to 4 long segments.',
+      Platycopioida: 'Primitive copepods with the major body articulation behind the fifth thoracic segment (gymnoplean), broad flattened swimming legs, and short, thick, strongly setose first antennae.',
+      Pollicipedomorpha: 'Stalked goose barnacles with a tough, densely scaled peduncle and a capitulum armored with five major plates (paired scuta, terga, and a carina) surrounded by numerous smaller basal plates.',
+      Polyarthra: 'Small copepods with the major body articulation between the fourth and fifth thoracic segments, a barely tapered cylindrical body, and unusually robust, multi-segmented biramous swimming legs.',
+      Scalpellomorpha: 'Stalked barnacles with a distinct capitulum armored by more than five calcareous plates (typically 12 to 15 in distinct whorls) atop a flexible, usually scaled peduncle.',
+      Siphonostomatoida: 'Ectoparasitic copepods whose mandibles are stylet-like and enclosed inside a conical, tubular piercing-sucking oral cone (siphon).',
+      Verrucomorpha: 'Asymmetrical sessile barnacles: stalkless, flattened shell wall composed of four asymmetrical plates with a hinged lid formed by only one movable scutum and one movable tergum.',
+
+      // ---------- CRUSTACEA: ICHTHYOSTRACA ----------
+      Arguloida: 'Fish lice: dorsoventrally flattened crustacean ectoparasites with a broad shield-like carapace, four pairs of biramous swimming legs, and first maxillae modified into prominent paired circular suction cups.',
+      Cephalobaenida: 'Tongue worms: elongate, worm-like, segmented endoparasites with a mouth situated anterior to the hooks and four clawed hooks mounted on distinct finger-like projections around the head.',
+      Porocephalida: 'Tongue worms: worm-like, annulated endoparasites whose mouth lies between or behind the anterior hooks, which are retracted into cuticular pits rather than mounted on projecting lobes.',
+      Raillietiellida: 'Tongue worms: small, worm-like endoparasites with paired anterior hooks positioned near the mouth; males possess distinctive copulatory spicules without a complex coiled cirrus.',
+      Reighardiida: 'Tongue worms: small, worm-like endoparasites with a single pair of simple, unbarbed hooks on each side of the anterior mouth and lacking cuticular annulation rings.',
+
+      // ---------- CRUSTACEA: MALACOSTRACA ----------
+      Anaspidacea: 'Syncarid crustaceans completely lacking a carapace, with a segmented cylindrical thorax bearing biramous walking legs (with leaf-like epipods), stalked or sessile eyes, and a tail fan formed by uropods and telson.',
+      Bathynellacea: 'Minute, blind, worm-like crustaceans completely lacking a carapace, eyes, and pleopods (except sometimes reduced pairs); thoracic segments free and bearing biramous walking legs.',
+      Bochusacea: 'Minute, blind, cylindrical peracarid crustaceans with a poorly developed lateral carapace leaving thoracic tergites exposed, complexly setose mouthparts, and biramous pereopods with exopods (pereopod 1 lacking an epipod).',
+      Cumacea: 'Hooded shrimp: strongly enlarged, bulbous carapace covering the head and first three thoracic segments, tapering abruptly into a very slender, elongated, flexible abdomen ending in long fork-like uropods.',
+      Euphausiacea: 'Krill: shrimp-like crustaceans with a dorsal carapace fused to all thoracic segments but leaving the feathery gills exposed ventrally below the carapace rim; legs are all biramous and none are modified as maxillipeds.',
+      Ingolfiellida: 'Minute, blind, worm-like amphipod-like crustaceans with an elongated cylindrical body, very small anterior head, enlarged grasping gnathopods, and reduced pleopods.',
+      Leptostraca: 'Small crustaceans with a large, bivalved carapace enclosing the thorax (with a movable hinged anterior rostrum), eight pairs of leaf-like thoracic limbs, and a seven-segmented abdomen ending in forked caudal furca.',
+      Lophogastrida: 'Shrimp-like crustaceans with a well-developed carapace covering most of the thorax, exposed tufted gills on the thoracic legs, and well-developed swimming pleopods in both sexes (females carry a ventral brood pouch).',
+      Mictacea: 'Minute, blind peracarid crustaceans with a short head shield and no dorsal carapace fold, thin biramous thoracic legs bearing exopods (pereopod 6 lacking an exopod), and reduced pleopods.',
+      Mysida: 'Opossum shrimp: slender shrimp-like crustaceans with a carapace covering most of the thorax (not fused to the last few segments), stalked compound eyes, a distinctive statocyst balance organ in each inner uropod, and a ventral brood pouch in females.',
+      Spelaeogriphacea: 'Small, eyeless, elongated peracarid crustaceans with a short carapace covering only the head and first thoracic segment, a cup-like or oval epipod on the maxilliped, and flattened paddle-like pleopods.',
+      Stomatopoda: 'Mantis shrimp: flattened carapace leaving the last four thoracic segments exposed, stalked trinocular compound eyes, and massive second thoracic legs folded like a mantis\'s raptorial arms.',
+      Stygiomysida: 'Blind, slender shrimp-like crustaceans lacking statocysts in the uropods and bearing a short carapace leaving the posterior thoracic segments free.',
+      Tanaidacea: 'Small, cylindrical crustaceans with a short carapace fused to the first two thoracic segments, a prominent pair of pincer-like chelipeds on the second thoracic segment, and six pairs of walking legs behind them.',
+      Thermosbaenacea: 'Minute, blind, whitish crustaceans with a short dorsal carapace forming a unique dorsal brood pouch in females (rather than a ventral marsupium).',
+
+      // ---------- CRUSTACEA: OSTRACODA ----------
+      Halocyprida: 'Seed shrimp with a lightly calcified, bivalved carapace possessing a distinct anterior notch (rostral incisure) for the antennae, and a furca ending in claws.',
+      Myodocopida: 'Seed shrimp with a bivalved carapace marked by an anterior rostral notch (incisure), well-developed paired compound eyes in many taxa, and biramous swimming antennae.',
+      Platycopida: 'Seed shrimp with a heavily calcified, smooth, oval bivalved carapace lacking an anterior notch, and broad flattened limbs adapted for filter feeding.',
+      Podocopida: 'Seed shrimp with a bivalved carapace lacking an anterior rostral notch (incisure), straight or arched ventral margin, and a single simple naupliar eye.',
+
+      // ---------- CRUSTACEA: REMIPEDIA & MYSTACOCARIDA ----------
+      Nectiopoda: 'Elongate, blind, centipede-like crustaceans with a short head shield and numerous nearly identical trunk segments, each bearing a pair of sideways-directed, paddle-like biramous swimming appendages.',
+      Mystacocaridida: 'Minute (<1 mm), elongate, cylindrical crustaceans with prominent long antennules and antennae, a cephalothorax constricted between segments, and reduced trunk limbs.',
+
+      // ---------- HEXAPODA: ENTOGNATHA ----------
+      Entomobryomorpha: 'Elongate springtails: body distinctly longer than wide with clearly visible, separated thoracic and abdominal segments (typically reduced pronotum) and a well-developed jumping furcula.',
+      Neelipleona: 'Minute, blind, globular springtails whose body shape is dominated by a greatly enlarged, fused thorax (larger than the abdomen) with short antennae.',
+      Poduromorpha: 'Plump, cylindrical springtails with clearly separated thoracic and abdominal segments (prominent pronotum), short legs, short antennae, and often a short or reduced furcula.',
       Protura: 'Minute (0.5 to 2.0 mm), pale, eyeless soil hexapods lacking antennae and cerci, with enclosed mouthparts in a conical head. Front legs project forward as sensory organs, and adults reach 12 abdominal segments.',
-      Archaeognatha: 'Primitively wingless hexapods with a strongly arched thorax, paired ventral abdominal styles and vesicles, and three tails (two short cerci plus a longer median caudal filament).',
-      Zygentoma: 'Primitively wingless, flattened, tapered hexapods often covered in shimmering scales, with long thread-like antennae and three terminal filaments of roughly equal length.',
-      Ephemeroptera: 'Soft-bodied insects with incomplete metamorphosis, two to three long thread-like caudal filaments, and two pairs of cross-veined membranous wings (hind pair much smaller or absent).',
-      Plecoptera: 'Soft-bodied insects with chewing mouthparts, long antennae, two short thread-like tails, and two pairs of cross-veined membranous wings held flat over the back with fan-folded hind wings.',
+      Symphypleona: 'Globular springtails: rounded, spherical body where the thorax and first four abdominal segments are fused into a single plump unit, with long antennae (longer than the head).',
+
+      // ---------- HEXAPODA: INSECTA ----------
+      Archaeognatha: 'Primitively wingless hexapods with a strongly arched thorax, large compound eyes touching on top of the head, paired ventral abdominal styli, and three tails (two short cerci plus a longer median filament).',
       Dermaptera: 'Elongated, flattened insects with chewing mouthparts and strong movable forceps at the tip of the abdomen. Adults are wingless or carry short hardened forewings covering folded membranous hind wings.',
-      Mantodea: 'Moderate to large elongated predators with large eyes, chewing mouthparts, and raptorial front legs. Adults typically have two pairs of wings with narrow hardened forewings and folded membranous hind wings.',
-      Phasmatodea: 'Slow-moving, stick-like herbivores with long legs, long antennae, chewing mouthparts, and gradual metamorphosis.',
-      Psocodea: 'Small insects uniting free-living barklice/booklice (narrow neck, filiform antennae, reduced wing venation or wingless) with wingless ectoparasitic lice (reduced eyes, short antennae, stout clinging claws).',
-      Psocoptera: 'Barklice and booklice: small insects with a narrow neck between head and thorax, thread-like antennae, and either roof-like wings with reduced venation or no wings.',
-      Phthiraptera: 'Obligate ectoparasitic lice of birds and mammals: wingless with flattened bodies, reduced eyes, short antennae, and stout legs with strong claws for clinging.',
-      Thysanoptera: 'Tiny, narrow insects with short antennae that are either wingless or bear two pairs of long, narrow wings fringed with long hairs.',
-      Neuroptera: 'Holometabolous insects with chewing mouthparts, long antennae, and two pairs of membranous wings bearing many cross-veins, typically held roof-like at rest.',
-      Megaloptera: 'Dobsonflies, fishflies, and alderflies: large-winged insects with aquatic larvae, closely allied with (and sometimes included in) Neuroptera.',
-      Mecoptera: 'Insects with two pairs of similar membranous wings not held roof-like at rest and antennae that are not short and bristly. Males often hold an enlarged terminal abdominal segment over the body like a scorpion\'s stinger.',
-      Siphonaptera: 'Wingless, laterally flattened, teardrop-shaped blood-feeding ectoparasites with piercing-sucking mouthparts and jumping hind legs, often bearing genal or pronotal bristle combs (ctenidia).',
-      Strepsiptera: 'Dimorphic holometabolous endoparasites: females stay larviform, legless, and wingless in the host, while free-living males have raspberry-like eyes, branched antennae, clubbed forewings, and large fan-shaped hind wings.'
+      Embioptera: 'Webspinners: slender, soft-bodied insects with enlarged, bulbous basal tarsal segments on the front legs containing silk glands; males are usually winged (with flexible veins) while females are permanently wingless.',
+      Ephemeroptera: 'Mayflies: soft-bodied insects with two to three long thread-like caudal filaments and two pairs of cross-veined membranous wings (hind pair much smaller or absent) held upright at rest.',
+      Mantodea: 'Moderate to large elongated predators with triangular mobile heads, large eyes, chewing mouthparts, and enlarged spiny raptorial front legs.',
+      Mecoptera: 'Scorpionflies: elongated downward-projecting head forming a chewing beak, two pairs of similar narrow membranous wings not held roof-like at rest; males often carry an upturned, bulbous genital capsule.',
+      Megaloptera: 'Dobsonflies, fishflies, and alderflies: large chewing insects with broad, heavily cross-veined wings held roof-like or flat at rest, and a broad anal region on the hind wings.',
+      Neuroptera: 'Lacewings and antlions: chewing mouthparts, long antennae, and two pairs of membranous wings packed with many cross-veins (often forked at the wing margin), typically held roof-like at rest.',
+      Notoptera: 'Wingless insects uniting ice crawlers (Grylloblattodea: slender, pale, long cerci, chewing mouthparts) and heelwalkers (Mantophasmatodea: predatory front/mid legs, upturned distal tarsal segment held off the ground).',
+      Phasmida: 'Stick and leaf insects: elongate, twig-like or flattened leaf-like herbivores with long slender legs, chewing mouthparts, and unsegmented cerci.',
+      Plecoptera: 'Stoneflies: soft-bodied chewing insects with long antennae, two short thread-like tails, and two pairs of cross-veined membranous wings held flat over the back with fan-folded hind wings.',
+      Psocodea: 'Small insects uniting free-living barklice/booklice (narrow neck, bulging front of head, filiform antennae, roof-like wings or wingless) with wingless flattened ectoparasitic lice bearing stout clinging claws.',
+      Raphidioptera: 'Snakeflies: elongated, cylindrical prothorax forming a long "neck," chewing mouthparts, long antennae, and two pairs of heavily veined transparent wings with a distinct pterostigma; females bear a long slender ovipositor.',
+      Siphonaptera: 'Fleas: wingless, laterally flattened, teardrop-shaped blood-feeding ectoparasites with piercing-sucking mouthparts and enlarged jumping hind legs, often bearing bristle combs (ctenidia).',
+      Strepsiptera: 'Dimorphic endoparasites: females stay larviform, legless, and wingless inside the host, while free-living males have protruding raspberry-like eyes, branched antennae, clubbed forewings, and large fan-shaped hind wings.',
+      Thysanoptera: 'Thrips: tiny, narrow insects with short antennae and asymmetrical piercing-sucking mouthparts; wingless or with two pairs of very narrow wings fringed with long hairs.',
+      Zoraptera: 'Minute (<3 mm), soft-bodied insects with bead-like 9-segmented antennae and short 1-segmented cerci; wingless forms are pale and eyeless, while winged forms are dark with eyes and paddle-shaped wings that shed easily.',
+      Zygentoma: 'Silverfish and firebrats: primitively wingless, flattened, tapered hexapods often covered in shimmering scales, with long thread-like antennae and three terminal filaments of roughly equal length.',
+
+      // ---------- MYRIAPODA: CHILOPODA ----------
+      Craterostigmomorpha: 'Centipedes with 15 pairs of walking legs, a uniquely hinged head capsule, and an elongated trunk where each sternite corresponds to two divided dorsal tergite plates (21 tergites total).',
+      Geophilomorpha: 'Elongate, eyeless soil centipedes with short walking legs and 31 to 181 leg pairs; hatch with the full adult number of segments and legs.',
+      Lithobiomorpha: 'Fast-running stone centipedes with 15 pairs of walking legs, alternating long and short dorsal tergites, and simple lateral ocelli (or eyeless) rather than compound eyes.',
+      Scutigeromorpha: 'House centipedes: 15 pairs of extremely long, slender legs, antennae roughly as long as the body, and true faceted compound eyes on the sides of the head.',
+
+      // ---------- MYRIAPODA: DIPLOPODA ----------
+      Callipodida: 'Crested millipedes: slender, cylindrical body with 40 to 60+ segments marked by distinct longitudinal dorsal ridges (crests) and a fine dorsal median groove.',
+      Chordeumatida: 'Sausage millipedes: 26 to 32 segments bearing a distinct dorsal median groove and three pairs of prominent bristles (macrosetae) on each segment; completely lack repugnatorial glands (ozopores).',
+      Glomerida: 'Northern pill millipedes: short, broad body with 11 to 12 dorsal plates that roll tightly into a sphere, 17 to 19 pairs of legs, and enlarged rear mating legs (telopods) in males.',
+      Glomeridesmida: 'Slug millipedes: small, slender, eyeless millipedes with 22 dorsal plates that cannot roll into a sphere; bear a unique ventral defensive pore area and elongated posterior legs in males.',
+      Platydesmida: 'Feather millipedes: broad, flattened body with wide lateral extensions (paranota), a tiny head relative to the trunk, and a fine dorsal median groove.',
+      Polydesmida: 'Flat-backed millipedes: eyeless, 19 to 21 segments (mostly 20) usually bearing wing-like lateral paranota and lacking a dorsal groove; armed with repugnatorial ozopores.',
+      Polyxenida: 'Bristle millipedes: minute (<7 mm), soft-bodied, uncalcified millipedes covered in tufts of barbed defensive bristles rather than a hard exoskeleton.',
+      Polyzoniida: 'Small, dome-backed, smooth millipedes lacking a dorsal groove, with a narrow tapered head, simple eyes arranged in straight rows, and sucking mouthparts.',
+      Siphoniulida: 'Minute (<7.5 mm), eyeless, worm-like millipedes with up to 51 segments, a conical beak-like head lacking Tömösváry organs, a legless third segment, and spinnerets on the telson.',
+      Siphonocryptida: 'Small, flattened millipedes with a head partially tucked under the collum, broad lateral paranota, no dorsal groove, and distinct cone-like projections on the dorsal surface.',
+      Siphonophorida: 'Snout millipedes: slender, blind millipedes whose head is drawn out into a long, sharply pointed beak (rostrum) for piercing plant/fungal tissues.',
+      Sphaerotheriida: 'Giant pill millipedes: broad, heavy-bodied millipedes with 13 dorsal plates that roll tightly into a solid ball (larger than Glomerida), 21 to 23 pairs of legs, and large kidney-shaped eyes.',
+      Spirobolida: 'Iron millipedes: smooth, cylindrical body with 30 to 60 segments, no paranota, one pair of legs on each of the first five segments, and a distinct vertical labral suture on the face.',
+      Spirostreptida: 'Cylindrical millipedes with 30 to 90 segments, no paranota, and an unmodified first pair of legs in adult males (separated from Julida by mouthpart characters).',
+      Stemmiulida: 'Small, slender, laterally compressed millipedes with a distinct dorsal median groove, one or two large prominent simple eyes on each side of the head, and long jumping-capable posterior legs.',
+
+      // ---------- MYRIAPODA: PAUROPODA ----------
+      Hexamerocerata: 'Minute, pale, blind myriapods with 6-segmented, branched antennae, 12 trunk segments, and 11 pairs of legs.',
+      Tetramerocerata: 'Minute, pale, blind myriapods with 4-segmented, uniquely branched (biramous) antennae and typically 9 to 10 pairs of walking legs.'
     };
 
     const wikiSummaryCache = {};
