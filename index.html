@@ -2318,7 +2318,7 @@ function renderContrastPair(index) {
         grouped[t.subphylum][t.class].push(t);
       });
 
-      let html = `<div class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">let html = `<div class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Phylum ${activePhylum}</div>`;</div>`;
+      let html = `<div class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Phylum ${activePhylum}</div>`;
       Object.keys(grouped).sort().forEach(sub => {
         html += `
           <details open class="group rounded-xl border border-slate-200 dark:border-slate-700/80 mb-2 overflow-hidden">
