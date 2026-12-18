@@ -2784,9 +2784,9 @@ const recallCommonToggle = document.getElementById('recallCommonNamesToggle');
       const isExtra = recallState.rank === 'order' || recallState.rank === 'family';
       const scopeTag = isExtra ? 'starter set' : (scopeMode === 'core' ? 'Core scope' : 'All Orders scope');
 
-      let metaLine = 'Not completed yet';
+  let metaLine = 'Not completed yet';
       if (stats.attempts > 0) {
-        metaLine = `Best: ${stats.bestFound}/${stats.total} | Clean clears: ${stats.cleanClears}/${stats.attempts} | Streak: ${stats.streak}`;${stats.total} | Clean clears: ${stats.cleanClears}/${stats.attempts} | Streak: ${stats.streak}${missedText}`;
+        metaLine = `Best: ${stats.bestFound}/${stats.total} | Clean clears: ${stats.cleanClears}/${stats.attempts} | Streak: ${stats.streak}`;
       }
 
       banner.innerHTML =
