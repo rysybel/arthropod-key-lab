@@ -2105,10 +2105,11 @@ updateSRS(pair.idA, isOk);
             <div class="font-mono text-sm text-emerald-700 dark:text-emerald-400">${t.scientificName}</div>
           </div>
 
-          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm">
-            <div class="font-mono text-[11px] uppercase text-emerald-800 dark:text-emerald-300 font-semibold mb-0.5">Key Diagnostic Trait</div>
-            <p class="text-slate-800 dark:text-slate-100">${t.keyTrait}</p>
-          </div>
+         <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm">
+         <div class="font-mono text-[11px] uppercase text-emerald-800 dark:text-emerald-300 font-semibold mb-0.5">Key Diagnostic Trait</div>
+         <p id="treeKeyTraitText" class="text-slate-800 dark:text-slate-100">${t.hasCustomTrait === false ? 'Fetching brief overview...' : t.keyTrait}</p>
+         <a id="treeWikiLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-block mt-1.5 text-[11px] font-mono text-emerald-700 dark:text-emerald-400 hover:underline">Source: Wikipedia</a>
+       </div>
 
           <div>
             <h4 class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Progressive Clues</h4>
@@ -2123,6 +2124,28 @@ updateSRS(pair.idA, isOk);
           </div>
         </div>
       `;
+if (t.hasCustomTrait === false) {
+     const expectedId = t.id;
+     const pane = document.getElementById('treeDetailPane');
+     pane.dataset.selectedId = expectedId;
+
+     fetchOrderSummary(t.order).then(summary => {
+       if (pane.dataset.selectedId !== expectedId) return;
+       const traitEl = document.getElementById('treeKeyTraitText');
+       const linkEl = document.getElementById('treeWikiLink');
+       if (!traitEl) return;
+
+       if (summary) {
+         traitEl.textContent = summary.text;
+         if (linkEl) {
+           linkEl.href = summary.url;
+           linkEl.classList.remove('hidden');
+         }
+       } else {
+         traitEl.textContent = 'No custom diagnostic note written for this order yet.';
+       }
+     });
+   }
     }
 // -------------------------------------------------------------------------
     // 7B. BRANCH RECALL TAB (ONE-TO-MANY PARENT -> ALL CHILDREN)
