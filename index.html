@@ -1666,22 +1666,35 @@ if (!currentTaxon.clues || currentTaxon.clues.length === 0) {
           );
         }
 
-        const randomPage = Math.floor(Math.random() * 5) + 1;
-        const params = new URLSearchParams({
-          taxon_id: String(taxonId),
-          quality_grade: 'research',
-          photos: 'true',
-          per_page: '15',
-          page: String(randomPage),
-          order_by: 'votes'
-        });
+        JavaScript
+        async function fetchObs(page, researchOnly) {
+          const params = new URLSearchParams({
+            taxon_id: String(taxonId),
+            photos: 'true',
+            per_page: '15',
+            page: String(page),
+            order_by: 'votes'
+          });
+          if (researchOnly) params.set('quality_grade', 'research');
 
-        const url = `https://api.inaturalist.org/v1/observations?${params.toString()}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('Network response not ok');
-        const data = await res.json();
-        const results = (data.results || []).filter(r => r.photos && r.photos.length > 0);
-        if (!results.length) throw new Error('No photos found');
+          const url = `https://api.inaturalist.org/v1/observations?${params.toString()}`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          return (data.results || []).filter(r => r.photos && r.photos.length > 0);
+        }
+
+        const randomPage = Math.floor(Math.random() * 3) + 1;
+        let results = await fetchObs(randomPage, true);
+        if (!results.length && randomPage !== 1) {
+          results = await fetchObs(1, true);
+        }
+        if (!results.length) {
+          results = await fetchObs(1, false);
+        }
+        if (!results.length) {
+          throw new Error(`No photos found on iNaturalist for taxon_id ${taxonId}`);
+        }
 
         fetchedPhotos = results.map(r => {
           const rawUrl = r.photos[0].url || '';
