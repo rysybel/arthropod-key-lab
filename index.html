@@ -551,8 +551,14 @@ const INAT_TAXON_IDS = {
   "Scorpiones": 48894,
   "Solifugae": 47824,
   "Acari": 52788,
+  "Holothyrida": 144131,
+  "Ixodida": 51672,
+  "Mesostigmata": 52790,
+  "Opilioacarida": 144132,
+  "Sarcoptiformes": 81508,
+  "Trombidiformes": 83740,
   "Pseudoscorpiones": 172373,
- "Amblypygi": 49722,
+  "Amblypygi": 49722,
   "Schizomida": 54730,
   "Palpigradi": 129764,
   "Thelyphonida": 48900,
@@ -2842,12 +2848,15 @@ function getOrderSource() {
 const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     let scopeMode = localStorage.getItem(SCOPE_STORAGE_KEY) === 'all' ? 'all' : 'core';
 
-  function getVisibleOrders() {
-  const all = getAllTrackedOrders();
-  const extant = scopeMode === 'core' ? all.filter(t => t.isCore) : all;
-  const paleo = getCurrentPhylumData().paleoTaxa || [];
-  return includePaleo ? extant.concat(paleo) : extant;
-}
+ function getVisibleOrders() {
+    const all = getAllTrackedOrders();
+    let extant = scopeMode === 'core' ? all.filter(t => t.isCore) : all;
+    if (activePhylum === 'Arthropoda' && scopeMode === 'all') {
+      extant = extant.filter(t => t.order.toLowerCase() !== 'acari');
+    }
+    const paleo = getCurrentPhylumData().paleoTaxa || [];
+    return includePaleo ? extant.concat(paleo) : extant;
+  }
 
     function refreshScopeUI() {
       const scopeSel = document.getElementById('globalScopeSelect');
@@ -2883,14 +2892,13 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     // Add custom diagnostic notes for any non-core order from arthropod_orders.json
     const EXTRA_ORDER_TRAITS = {
       // ---------- CHELICERATA ----------
-      Holothyrida: 'Heavily sclerotized parasitiform mites (roughly 2 to 7 mm) with free coxae and larvae retaining vestigial legs IV. Distinguished by dorsolateral secretory orifices called Thon\'s organ.',
-      Ixodida: 'Parasitiform mites with a toothed anterior hypostome and a sensory Haller\'s organ on tarsus I. Hard ticks (Ixodidae) bear a dorsal scutum; soft ticks (Argasidae) lack one.',
-      Mesostigmata: 'Parasitiform mites with free coxae, stigmatal pores near the leg coxae, and typically a ventral tritosternum. Lacking eyes, trichobothria, and solenidia; males bear a sternal gonopore and cheliceral spermadactyl.',
-      Opilioacarida: 'Primitive, harvestman-like mites with long legs, leathery segmented abdomens, and 2 to 3 pairs of eyes.',
+      Holothyrida: 'Subclass Acari (superorder Parasitiformes). Heavily sclerotized mites (roughly 2 to 7 mm) with free coxae and larvae retaining vestigial legs IV. Distinguished by dorsolateral secretory orifices called Thon\'s organ.',
+      Ixodida: 'Subclass Acari (superorder Parasitiformes). Ticks with a toothed anterior hypostome and a sensory Haller\'s organ on tarsus I. Hard ticks (Ixodidae) bear a dorsal scutum; soft ticks (Argasidae) lack one.',
+      Mesostigmata: 'Subclass Acari (superorder Parasitiformes). Mites with free coxae, stigmatal pores near the leg coxae, and typically a ventral tritosternum. Lacking eyes, trichobothria, and solenidia; males bear a sternal gonopore and cheliceral spermadactyl.',
+      Opilioacarida: 'Subclass Acari (superorder Parasitiformes). Primitive, harvestman-like mites with long legs, leathery segmented abdomens, and 2 to 3 pairs of eyes.',
+      Sarcoptiformes: 'Subclass Acari (superorder Acariformes). Mites with fused ventral coxae and undivided tarsi. Adult oribatids are typically dark and sclerotized with distinct epimeral, genital, and anal plates, concealed small palps, and antero-dorsal trichobothria.',
+      Trombidiformes: 'Subclass Acari (superorder Acariformes). Mites with coxae fused to the ventral body wall. Stigmata are absent or located on the gnathosoma (basis capituli) with peritremes.',
       Pantopoda: 'Sea spiders: marine chelicerates with an extremely reduced, narrow trunk and four (occasionally five or six) pairs of very long walking legs containing extensions of the gut. Head bears a tubular proboscis, chelifores, palps, and specialized egg-carrying ovigers.',
-      Sarcoptiformes: 'Acariform mites with fused ventral coxae and undivided tarsi. Adult oribatids are typically dark and sclerotized with distinct epimeral, genital, and anal plates, concealed small palps, and antero-dorsal trichobothria.',
-      Trombidiformes: 'Acariform mites with coxae fused to the ventral body wall. Stigmata are absent or located on the gnathosoma (basis capituli) with peritremes.',
-      Uropygi: 'Synonym of Thelyphonida: medium to large dark arachnids with massive spiny raptorial pedipalps, long antenniform sensory first legs, and a long slender multi-segmented whip tail (no stinger).',
       Xiphosurida: 'Horseshoe crabs: broad, dome-shaped prosomal shield covering five pairs of walking legs (most chelate), hinged opisthosoma with book gills, and a long rigid caudal spine (telson).',
 
       // ---------- CRUSTACEA: BRANCHIOPODA ----------
