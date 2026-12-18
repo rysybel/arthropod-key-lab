@@ -2848,11 +2848,12 @@ function getOrderSource() {
 const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     let scopeMode = localStorage.getItem(SCOPE_STORAGE_KEY) === 'all' ? 'all' : 'core';
 
- function getVisibleOrders() {
+function getVisibleOrders() {
     const all = getAllTrackedOrders();
     let extant = scopeMode === 'core' ? all.filter(t => t.isCore) : all;
     if (activePhylum === 'Arthropoda' && scopeMode === 'all') {
-      extant = extant.filter(t => t.order.toLowerCase() !== 'acari');
+      const umbrellaOrders = new Set(['acari', 'collembola']);
+      extant = extant.filter(t => !umbrellaOrders.has(t.order.toLowerCase()));
     }
     const paleo = getCurrentPhylumData().paleoTaxa || [];
     return includePaleo ? extant.concat(paleo) : extant;
@@ -2972,11 +2973,11 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
       Mystacocaridida: 'Minute (<1 mm), elongate, cylindrical crustaceans with prominent long antennules and antennae, a cephalothorax constricted between segments, and reduced trunk limbs.',
 
       // ---------- HEXAPODA: ENTOGNATHA ----------
-      Entomobryomorpha: 'Elongate springtails: body distinctly longer than wide with clearly visible, separated thoracic and abdominal segments (typically reduced pronotum) and a well-developed jumping furcula.',
-      Neelipleona: 'Minute, blind, globular springtails whose body shape is dominated by a greatly enlarged, fused thorax (larger than the abdomen) with short antennae.',
-      Poduromorpha: 'Plump, cylindrical springtails with clearly separated thoracic and abdominal segments (prominent pronotum), short legs, short antennae, and often a short or reduced furcula.',
+      Entomobryomorpha: 'Subclass Collembola (springtails). Elongate springtails: body distinctly longer than wide with clearly visible, separated thoracic and abdominal segments (typically reduced pronotum) and a well-developed jumping furcula.',
+      Neelipleona: 'Subclass Collembola (springtails). Minute, blind, globular springtails whose body shape is dominated by a greatly enlarged, fused thorax (larger than the abdomen) with short antennae.',
+      Poduromorpha: 'Subclass Collembola (springtails). Plump, cylindrical springtails with clearly separated thoracic and abdominal segments (prominent pronotum), short legs, short antennae, and often a short or reduced furcula.',
+      Symphypleona: 'Subclass Collembola (springtails). Globular springtails: rounded, spherical body where the thorax and first four abdominal segments are fused into a single plump unit, with long antennae (longer than the head).',
       Protura: 'Minute (0.5 to 2.0 mm), pale, eyeless soil hexapods lacking antennae and cerci, with enclosed mouthparts in a conical head. Front legs project forward as sensory organs, and adults reach 12 abdominal segments.',
-      Symphypleona: 'Globular springtails: rounded, spherical body where the thorax and first four abdominal segments are fused into a single plump unit, with long antennae (longer than the head).',
 
       // ---------- HEXAPODA: INSECTA ----------
       Archaeognatha: 'Primitively wingless hexapods with a strongly arched thorax, large compound eyes touching on top of the head, paired ventral abdominal styli, and three tails (two short cerci plus a longer median filament).',
