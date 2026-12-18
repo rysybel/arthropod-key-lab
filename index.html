@@ -1932,7 +1932,9 @@ if (currentTaxon.hasCustomTrait === false) {
               b.className = 'contrast-opt text-left p-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-xs sm:text-sm font-medium';
             }
           });
-          document.getElementById('contrastQuizStatus').textContent = isOk ? 'CORRECT' : 'REVIEW';
+          
+updateSRS(pair.idA, isOk);
+        updateSRS(pair.idB, isOk);document.getElementById('contrastQuizStatus').textContent = isOk ? 'CORRECT' : 'REVIEW';
           document.getElementById('contrastQuizStatus').className = isOk
             ? 'text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400'
             : 'text-xs font-mono font-semibold text-rose-600 dark:text-rose-400';
@@ -2317,6 +2319,108 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
 
       return merged;
     }
+
+const RANK_COMMON_NAMES = {
+      phylum: {
+        Chelicerata: 'Chelicerates',
+        Myriapoda: 'Myriapods',
+        Crustacea: 'Crustaceans',
+        Hexapoda: 'Hexapods'
+      },
+      subphylum: {
+        Arachnida: 'Arachnids',
+        Chilopoda: 'Centipedes',
+        Diplopoda: 'Millipedes',
+        Insecta: 'Insects'
+      },
+      order: {
+        // Araneae
+        Theridiidae: 'Comb-footed Spiders',
+        Lycosidae: 'Wolf Spiders',
+        Salticidae: 'Jumping Spiders',
+        Araneidae: 'Orb-weaver Spiders',
+        Thomisidae: 'Crab Spiders',
+        // Scorpiones
+        Buthidae: 'Thick-tailed Scorpions',
+        Scorpionidae: 'Burrowing Scorpions',
+        // Coleoptera
+        Carabidae: 'Ground Beetles',
+        Tenebrionidae: 'Darkling Beetles',
+        Scarabaeidae: 'Scarab Beetles',
+        Curculionidae: 'Weevils',
+        Staphylinidae: 'Rove Beetles',
+        Coccinellidae: 'Ladybugs',
+        // Hymenoptera
+        Formicidae: 'Ants',
+        Apidae: 'Bees',
+        Vespidae: 'Paper Wasps and Hornets',
+        Ichneumonidae: 'Ichneumon Wasps',
+        // Diptera
+        Muscidae: 'House Flies',
+        Culicidae: 'Mosquitoes',
+        Drosophilidae: 'Fruit Flies',
+        Syrphidae: 'Hover Flies',
+        Tipulidae: 'Crane Flies',
+        // Lepidoptera
+        Nymphalidae: 'Brush-footed Butterflies',
+        Papilionidae: 'Swallowtail Butterflies',
+        Noctuidae: 'Owlet Moths',
+        Geometridae: 'Inchworm Moths',
+        // Isopoda
+        Armadillidiidae: 'Pillbugs',
+        Porcellionidae: 'Sowbugs',
+        Oniscidae: 'Woodlice',
+        // Amphipoda
+        Talitridae: 'Beach Hoppers'
+      }
+    };
+
+    function isCommonNamesOn() {
+      const recallToggle = document.getElementById('recallCommonNamesToggle');
+      if (recallToggle) return recallToggle.checked;
+      const drillToggle = document.getElementById('commonNamesToggle');
+      if (drillToggle) return drillToggle.checked;
+      return localStorage.getItem('arthropod_common_names') === 'true';
+    }
+
+    function getRecallDisplayName(rank, sciName) {
+      if (!isCommonNamesOn()) return sciName;
+      if (rank === 'class') {
+        const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
+        const hasCommon = entry && entry.commonName && entry.commonName.toLowerCase() !== sciName.toLowerCase();
+        return hasCommon ? entry.commonName : sciName;
+      }
+      const rankMap = RANK_COMMON_NAMES[rank];
+      return (rankMap && rankMap[sciName]) ? rankMap[sciName] : sciName;
+    }
+
+    function getRecallAliasMap(rank, names) {
+      const aliasMap = new Map();
+      const rankMap = RANK_COMMON_NAMES[rank];
+
+      names.forEach(sciName => {
+        aliasMap.set(sciName.toLowerCase(), sciName);
+        if (rank === 'class') {
+          const entry = getAllTrackedOrders().find(t => t.order.toLowerCase() === sciName.toLowerCase());
+          if (entry && entry.commonName) {
+            aliasMap.set(entry.commonName.toLowerCase(), sciName);
+          }
+        } else if (rankMap && rankMap[sciName]) {
+          aliasMap.set(rankMap[sciName].toLowerCase(), sciName);
+        }
+      });
+      return aliasMap;
+    }
+
+    function syncCommonNamesToggles(enabled) {
+      localStorage.setItem('arthropod_common_names', enabled ? 'true' : 'false');
+      const drillToggle = document.getElementById('commonNamesToggle');
+      const recallToggle = document.getElementById('recallCommonNamesToggle');
+      if (drillToggle) drillToggle.checked = enabled;
+      if (recallToggle) recallToggle.checked = enabled;
+      populateDropdowns(true);
+      if (recallState && recallState.expected.length) renderRecallChips();
+    }
     function buildBranchMap(rank) {
       const source = getVisibleOrders();
       const map = {};
@@ -2471,9 +2575,16 @@ const recallCommonToggle = document.getElementById('recallCommonNamesToggle');
 
 function submitRecallGuess() {
       const input = document.getElementById('recallGuessInput');
-      const raw = input.value.replace(/,/g, '').trim();
+      let raw = input.value.replace(/,/g, '').trim();
       const status = document.getElementById('recallStatusMsg');
       if (!raw) return;
+
+      // If Enter is pressed again with the same misspelled text, accept the pending suggestion
+      if (recallState.pendingSuggestion && raw.toLowerCase() === recallState.pendingRaw.toLowerCase()) {
+        raw = recallState.pendingSuggestion;
+      }
+      recallState.pendingSuggestion = null;
+      recallState.pendingRaw = '';
 
       const aliasMap = getRecallAliasMap(recallState.rank, recallState.expected);
       const match = aliasMap.get(raw.toLowerCase()) || null;
@@ -2511,12 +2622,16 @@ function submitRecallGuess() {
         const alreadyFoundSuggestion = !suggestion ? findClosestBranch(raw, foundCandidates) : null;
 
         if (suggestion) {
-          status.textContent = `"${raw}" not found. Did you mean "${suggestion}"? `;
+          recallState.pendingSuggestion = suggestion;
+          recallState.pendingRaw = raw;
+          status.textContent = `"${raw}" not found. Did you mean "${suggestion}"? Press Enter again or click `;
           const acceptBtn = document.createElement('button');
           acceptBtn.type = 'button';
           acceptBtn.textContent = `Use ${suggestion}`;
           acceptBtn.className = 'ml-1 px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold';
           acceptBtn.addEventListener('click', () => {
+            recallState.pendingSuggestion = null;
+            recallState.pendingRaw = '';
             input.value = suggestion;
             submitRecallGuess();
           });
@@ -2615,8 +2730,7 @@ const commonNamesToggle = document.getElementById('commonNamesToggle');
       if (commonNamesToggle) {
         commonNamesToggle.checked = localStorage.getItem('arthropod_common_names') === 'true';
         commonNamesToggle.addEventListener('change', () => {
-          localStorage.setItem('arthropod_common_names', commonNamesToggle.checked ? 'true' : 'false');
-          populateDropdowns(true);
+          syncCommonNamesToggles(commonNamesToggle.checked);
         });
       }
 document.getElementById('subphylumFilterSelect').addEventListener('change', () => {
