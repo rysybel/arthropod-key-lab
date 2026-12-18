@@ -446,7 +446,7 @@
         <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between mb-4">
             <div>
-              <h2 class="text-base font-bold">Arthropod Taxonomic Tree</h2>
+              <h2 id="treeHeading" class="text-base font-bold">Arthropod Taxonomic Tree</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400">Click any branch to expand/collapse. Click an order to inspect its diagnostic traits.</p>
             </div>
             <div class="flex gap-1.5">
@@ -3128,12 +3128,12 @@ const RANK_COMMON_NAMES = {
     // 7D. MULTI-PHYLUM REGISTRY (ARTHROPODA + ECHINODERMATA)
     // -------------------------------------------------------------------------
 const ECHINODERM_INAT_IDS = {
-      Asteroidea: 47672,
-      Ophiuroidea: 48836,
-      Echinoidea: 47548,
-      Holothuroidea: 47674,
-      Crinoidea: 48837
-      // Add verified order-level iNaturalist taxon IDs here when ready for Live Photo Mode
+      // Verified order-level iNaturalist taxon IDs
+      Forcipulatida: 47672,
+      Ophiurida: 48837,
+      Camarodonta: 85508,
+      Clypeasteroida: 47547,
+      Dendrochirotida: 49482
     };
 
     const ECHINODERM_TAXA = [
@@ -3394,8 +3394,8 @@ const ECHINODERM_INAT_IDS = {
         isCore: true,
         isExtinct: true,
         geologicRange: 'Silurian to Permian',
-        fossilImageUrl: '',
-        fossilImageCredit: 'Wikimedia Commons',
+       fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pentremites_godonii_(fossil_blastoid)_(Indian_Springs_Formation,_Upper_Mississippian;_near_Sulphur,_Indiana,_USA)_1_(30169670056).jpg?width=800',
+      fossilImageCredit: 'Wikimedia Commons (James St. John, CC BY 2.0)',
         clues: [
           'Stalked, sessile echinoderm with a compact, bud-shaped theca (calyx).',
           'Five prominent petal-shaped ambulacra radiate symmetrically from the summit.',
@@ -3417,8 +3417,8 @@ const ECHINODERM_INAT_IDS = {
         isCore: true,
         isExtinct: true,
         geologicRange: 'Ordovician to Devonian',
-        fossilImageUrl: '',
-        fossilImageCredit: 'Wikimedia Commons',
+       fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Pleurocystites_squamosus.jpg?width=800',
+      fossilImageCredit: 'Wikimedia Commons (Category:Cystoidea fossils)',
         clues: [
           'Stalked Paleozoic echinoderm with a globular, ovoid, or sac-like plated theca.',
           'Lacks the long, heavily branched arms of crinoids, bearing simpler brachioles instead.',
@@ -3440,8 +3440,8 @@ const ECHINODERM_INAT_IDS = {
         isCore: true,
         isExtinct: true,
         geologicRange: 'Cambrian to Permian',
-        fossilImageUrl: '',
-        fossilImageCredit: 'Wikimedia Commons',
+       fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Streptaster_vorticellatus_fossil_edrioasteroid_(Bellevue_Formation,_Upper_Ordovician;_Maysville_West_roadcut,_Mason_County,_Kentucky,_USA)_(8471301926).jpg?width=800',
+      fossilImageCredit: 'Wikimedia Commons (Streptaster vorticellatus)',
         clues: [
           'Small, disc- or cushion-shaped sessile echinoderm cemented directly to hard substrates.',
           'Completely lacks a stalk, arms, or brachioles.',
@@ -3461,8 +3461,8 @@ const ECHINODERM_INAT_IDS = {
         isCore: true,
         isExtinct: true,
         geologicRange: 'Early Cambrian',
-        fossilImageUrl: '',
-        fossilImageCredit: 'Wikimedia Commons',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Helicoplacus_USNM.jpg?width=800',
+      fossilImageCredit: 'Wikimedia Commons (Category:Helicoplacus)',
         clues: [
           'Early Cambrian, spindle- or pear-shaped echinoderm with a flexible plated test.',
           'Completely lacks pentaradial symmetry, arms, and a stalk.',
@@ -3482,8 +3482,8 @@ const ECHINODERM_INAT_IDS = {
         isCore: true,
         isExtinct: true,
         geologicRange: 'Cambrian to Carboniferous',
-        fossilImageUrl: '',
-        fossilImageCredit: 'Wikimedia Commons',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Cothurnocystis_elizae_CRF.jpg?width=800',
+      fossilImageCredit: 'Wikimedia Commons (CC BY-SA 3.0)',
         clues: [
           'Bizarre, strongly asymmetrical Paleozoic echinoderm lacking radial symmetry.',
           'Body comprises a flattened, boot- or leaf-shaped plated theca resting on the seafloor.',
@@ -4121,8 +4121,10 @@ if (globalPhylumSel) {
   const initData = getCurrentPhylumData();
   const initSub = document.getElementById('headerSubtitle');
   const initLbl = document.getElementById('formPhylumLabel');
+  const initTree = document.getElementById('treeHeading');
   if (initSub) initSub.textContent = initData.subtitle;
   if (initLbl) initLbl.textContent = `Phylum: ${initData.label}`;
+  if (initTree) initTree.textContent = `${initData.label} Taxonomic Tree`;
 
   globalPhylumSel.addEventListener('change', async () => {
     activePhylum = globalPhylumSel.value;
@@ -4133,16 +4135,17 @@ if (globalPhylumSel) {
     const data = getCurrentPhylumData();
     const subEl = document.getElementById('headerSubtitle');
     const lblEl = document.getElementById('formPhylumLabel');
+    const treeEl = document.getElementById('treeHeading');
     if (subEl) subEl.textContent = data.subtitle;
     if (lblEl) lblEl.textContent = `Phylum: ${data.label}`;
+    if (treeEl) treeEl.textContent = `${data.label} Taxonomic Tree`;
 
     await loadAllOrders();
     initContrastTab();
     refreshScopeUI();
     startNewRound();
   });
-}
-const globalScopeSel = document.getElementById('globalScopeSelect');
+}const globalScopeSel = document.getElementById('globalScopeSelect');
       if (globalScopeSel) {
         globalScopeSel.value = scopeMode;
         globalScopeSel.addEventListener('change', () => {
