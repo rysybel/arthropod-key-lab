@@ -71,7 +71,7 @@
           </div>
           <div>
             <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">Arthropod Key Lab</h1>
-            <p class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">Phylum Arthropoda • 23 Core Taxa</p>
+            <p id="headerSubtitle" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">Phylum Arthropoda • 23 Core Taxa</p>
           </div>
         </div>
 
@@ -102,6 +102,10 @@
         </nav>
 
         <div class="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+<select id="globalPhylumSelect" aria-label="Phylum" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+  <option value="Arthropoda">Phylum: Arthropoda</option>
+  <option value="Echinodermata">Phylum: Echinodermata</option>
+</select>
 <select id="globalScopeSelect" aria-label="Order scope" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-mono font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="core">23 Core Orders</option>
             <option value="all">All Orders</option>
@@ -227,7 +231,7 @@
           <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">Hierarchical Classification</h2>
-              <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Phylum: Arthropoda</span>
+              <span id="formPhylumLabel" class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Phylum: Arthropoda</span>
             </div>
 
             <form id="classificationForm" class="space-y-4">
@@ -1397,11 +1401,12 @@ const BRANCH_SRS_KEY = 'arthropod_branch_recall_v1';
  }
 
   function getBranchKey(rank, parent) {
-      // Order/family lists come from EXTRA_CHILDREN and do not change with Core/All or Paleo
-      const isExtra = rank === 'order' || rank === 'family';
-      const scopePrefix = isExtra ? 'extra' : `${scopeMode}${includePaleo ? '+paleo' : ''}`;
-      return `${scopePrefix}:${rank}:${parent}`;
-    }
+  const isExtra = rank === 'order' || rank === 'family';
+  const scopePrefix = isExtra ? 'extra' : `${scopeMode}${includePaleo ? '+paleo' : ''}`;
+  return activePhylum === 'Arthropoda'
+    ? `${scopePrefix}:${rank}:${parent}`
+    : `${activePhylum}:${scopePrefix}:${rank}:${parent}`;
+}
 
  function getBranchStats(rank, parent, total) {
    const key = getBranchKey(rank, parent);
@@ -1847,7 +1852,7 @@ if (taxon.fossilImageUrl) {
 
       try {
         const orderKey = taxon.iNatTaxonName || taxon.scientificName;
-        const taxonId = taxon.inatId ?? INAT_TAXON_IDS[orderKey];
+        const taxonId = taxon.inatId ?? getCurrentPhylumData().inatTaxonIds[orderKey];
 
         if (!Number.isInteger(taxonId)) {
           throw new Error(
@@ -2080,84 +2085,110 @@ if (currentTaxon.hasCustomTrait === false) {
     // -------------------------------------------------------------------------
     // 5. LOOKALIKE CONTRAST TAB
     // -------------------------------------------------------------------------
-    function initContrastTab() {
-      const sel = document.getElementById('contrastPairSelect');
-      sel.innerHTML = CONTRAST_PAIRS.map((p, idx) => {
-        const a = TAXA.find(t => t.id === p.idA);
-        const b = TAXA.find(t => t.id === p.idB);
-        return `<option value="${idx}">${a.order} vs ${b.order} (${a.commonName} / ${b.commonName})</option>`;
-      }).join('');
+   function initContrastTab() {
+  const sel = document.getElementById('contrastPairSelect');
+  const data = getCurrentPhylumData();
+  const pairs = data.contrastPairs || [];
 
-      sel.addEventListener('change', () => renderContrastPair(parseInt(sel.value, 10)));
-      document.getElementById('randomPairBtn').addEventListener('click', () => {
-        const idx = Math.floor(Math.random() * CONTRAST_PAIRS.length);
-        sel.value = String(idx);
-        renderContrastPair(idx);
+  if (!pairs.length) {
+    sel.innerHTML = '<option value="0">No contrast pairs yet</option>';
+    sel.disabled = true;
+  } else {
+    sel.disabled = false;
+    sel.innerHTML = pairs.map((p, idx) => {
+      const a = data.taxa.find(t => t.id === p.idA);
+      const b = data.taxa.find(t => t.id === p.idB);
+      return `<option value="${idx}">${a.order} vs ${b.order} (${a.commonName} / ${b.commonName})</option>`;
+    }).join('');
+  }
+
+  sel.onchange = () => renderContrastPair(parseInt(sel.value, 10));
+  document.getElementById('randomPairBtn').onclick = () => {
+    const currentPairs = getCurrentPhylumData().contrastPairs || [];
+    if (!currentPairs.length) return;
+    const idx = Math.floor(Math.random() * currentPairs.length);
+    sel.value = String(idx);
+    renderContrastPair(idx);
+  };
+}
+
+function renderContrastPair(index) {
+  const data = getCurrentPhylumData();
+  const pairs = data.contrastPairs || [];
+
+  if (!pairs.length) {
+    document.getElementById('contrastCards').innerHTML =
+      `<div class="md:col-span-2 p-6 text-center rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-sm text-slate-500 dark:text-slate-400">No lookalike contrast pairs added for ${data.label} yet.</div>`;
+    document.getElementById('contrastQuizPrompt').textContent = '';
+    document.getElementById('contrastQuizStatus').textContent = '';
+    document.getElementById('contrastQuizOptions').innerHTML = '';
+    document.getElementById('contrastQuizFeedback').classList.add('hidden');
+    document.getElementById('compHeaderA').textContent = 'Taxon A';
+    document.getElementById('compHeaderB').textContent = 'Taxon B';
+    document.getElementById('contrastTableBody').innerHTML = '';
+    return;
+  }
+
+  const pair = pairs[index] || pairs[0];
+  const a = data.taxa.find(t => t.id === pair.idA);
+  const b = data.taxa.find(t => t.id === pair.idB);
+
+  document.getElementById('contrastCards').innerHTML = [a, b].map(t => `
+    <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-4">
+      <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.subphylum} / ${t.class}</div>
+      <h3 class="text-base font-bold mt-0.5">${t.commonName} <span class="font-mono text-sm font-normal text-emerald-700 dark:text-emerald-400">${t.scientificName}</span></h3>
+      <p class="text-xs text-slate-700 dark:text-slate-300 mt-2">${t.keyTrait}</p>
+    </div>
+  `).join('');
+
+  document.getElementById('contrastQuizPrompt').textContent = pair.prompt;
+  document.getElementById('contrastQuizStatus').textContent = '';
+  const fb = document.getElementById('contrastQuizFeedback');
+  fb.classList.add('hidden');
+
+  const shuffled = [...pair.options].sort(() => Math.random() - 0.5);
+  const optBox = document.getElementById('contrastQuizOptions');
+  optBox.innerHTML = shuffled.map((opt) => `
+    <button type="button" data-correct="${opt.correct}" class="contrast-opt text-left p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-emerald-500 text-xs sm:text-sm font-medium transition">
+      ${opt.text}
+    </button>
+  `).join('');
+
+  optBox.querySelectorAll('.contrast-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isOk = btn.dataset.correct === 'true';
+      optBox.querySelectorAll('.contrast-opt').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.correct === 'true') {
+          b.className = 'contrast-opt text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-xs sm:text-sm font-semibold';
+        } else if (b === btn && !isOk) {
+          b.className = 'contrast-opt text-left p-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-xs sm:text-sm font-medium';
+        }
       });
-    }
+      updateSRS(pair.idA, isOk);
+      updateSRS(pair.idB, isOk);
+      document.getElementById('contrastQuizStatus').textContent = isOk ? 'CORRECT' : 'REVIEW';
+      document.getElementById('contrastQuizStatus').className = isOk
+        ? 'text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400'
+        : 'text-xs font-mono font-semibold text-rose-600 dark:text-rose-400';
+      fb.textContent = pair.explanation;
+      fb.className = 'text-xs sm:text-sm p-3 rounded-lg border ' + (isOk
+        ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+        : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200');
+      fb.classList.remove('hidden');
+    });
+  });
 
-    function renderContrastPair(index) {
-      const pair = CONTRAST_PAIRS[index] || CONTRAST_PAIRS[0];
-      const a = TAXA.find(t => t.id === pair.idA);
-      const b = TAXA.find(t => t.id === pair.idB);
-
-      document.getElementById('contrastCards').innerHTML = [a, b].map(t => `
-        <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 p-4">
-          <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.subphylum} / ${t.class}</div>
-          <h3 class="text-base font-bold mt-0.5">${t.commonName} <span class="font-mono text-sm font-normal text-emerald-700 dark:text-emerald-400">${t.scientificName}</span></h3>
-          <p class="text-xs text-slate-700 dark:text-slate-300 mt-2">${t.keyTrait}</p>
-        </div>
-      `).join('');
-
-      document.getElementById('contrastQuizPrompt').textContent = pair.prompt;
-      document.getElementById('contrastQuizStatus').textContent = '';
-      const fb = document.getElementById('contrastQuizFeedback');
-      fb.classList.add('hidden');
-
-      // Shuffle options for active recall
-      const shuffled = [...pair.options].sort(() => Math.random() - 0.5);
-      const optBox = document.getElementById('contrastQuizOptions');
-      optBox.innerHTML = shuffled.map((opt, i) => `
-        <button type="button" data-correct="${opt.correct}" class="contrast-opt text-left p-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 hover:border-emerald-500 text-xs sm:text-sm font-medium transition">
-          ${opt.text}
-        </button>
-      `).join('');
-
-      optBox.querySelectorAll('.contrast-opt').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const isOk = btn.dataset.correct === 'true';
-          optBox.querySelectorAll('.contrast-opt').forEach(b => {
-            b.disabled = true;
-            if (b.dataset.correct === 'true') {
-              b.className = 'contrast-opt text-left p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-xs sm:text-sm font-semibold';
-            } else if (b === btn && !isOk) {
-              b.className = 'contrast-opt text-left p-3 rounded-xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-xs sm:text-sm font-medium';
-            }
-          });
-          
-updateSRS(pair.idA, isOk);
-        updateSRS(pair.idB, isOk);document.getElementById('contrastQuizStatus').textContent = isOk ? 'CORRECT' : 'REVIEW';
-          document.getElementById('contrastQuizStatus').className = isOk
-            ? 'text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-400'
-            : 'text-xs font-mono font-semibold text-rose-600 dark:text-rose-400';
-          fb.textContent = pair.explanation;
-          fb.className = 'text-xs sm:text-sm p-3 rounded-lg border ' + (isOk
-            ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
-            : 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200');
-          fb.classList.remove('hidden');
-        });
-      });
-
-      document.getElementById('compHeaderA').textContent = `${a.order} (${a.commonName})`;
-      document.getElementById('compHeaderB').textContent = `${b.order} (${b.commonName})`;
-      document.getElementById('contrastTableBody').innerHTML = pair.rows.map(r => `
-        <tr>
-          <td class="py-2.5 pr-4 font-mono text-xs text-slate-500 dark:text-slate-400">${r[0]}</td>
-          <td class="py-2.5 px-4 text-slate-800 dark:text-slate-200">${r[1]}</td>
-          <td class="py-2.5 pl-4 text-slate-800 dark:text-slate-200">${r[2]}</td>
-        </tr>
-      `).join('');
-    }
+  document.getElementById('compHeaderA').textContent = `${a.order} (${a.commonName})`;
+  document.getElementById('compHeaderB').textContent = `${b.order} (${b.commonName})`;
+  document.getElementById('contrastTableBody').innerHTML = pair.rows.map(r => `
+    <tr>
+      <td class="py-2.5 pr-4 font-mono text-xs text-slate-500 dark:text-slate-400">${r[0]}</td>
+      <td class="py-2.5 px-4 text-slate-800 dark:text-slate-200">${r[1]}</td>
+      <td class="py-2.5 pl-4 text-slate-800 dark:text-slate-200">${r[2]}</td>
+    </tr>
+  `).join('');
+}
 
     // -------------------------------------------------------------------------
     // 6. SPACED REPETITION & STATS TAB
@@ -2287,7 +2318,7 @@ updateSRS(pair.idA, isOk);
         grouped[t.subphylum][t.class].push(t);
       });
 
-      let html = `<div class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Phylum Arthropoda</div>`;
+      let html = `<div class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">let html = `<div class="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Phylum ${activePhylum}</div>`;</div>`;
       Object.keys(grouped).sort().forEach(sub => {
         html += `
           <details open class="group rounded-xl border border-slate-200 dark:border-slate-700/80 mb-2 overflow-hidden">
@@ -2349,7 +2380,7 @@ if (taxon.fossilImageUrl) {
    }
 
       const orderKey = taxon.iNatTaxonName || taxon.scientificName;
-      const taxonId = taxon.inatId ?? INAT_TAXON_IDS[orderKey];
+      const taxonId = taxon.inatId ?? getCurrentPhylumData().inatTaxonIds[orderKey];
       if (!Number.isInteger(taxonId)) {
         return { error: `No iNaturalist taxon_id configured for "${orderKey}".`, photos: [] };
       }
@@ -2412,7 +2443,7 @@ if (taxon.fossilImageUrl) {
     function renderTreeDetail(t) {
       const lookalikesHtml = t.lookalikeIds.length
         ? t.lookalikeIds.map(l => {
-            const other = TAXA.find(x => x.id === l.id);
+            const other = getCurrentPhylumData().taxa.find(x => x.id === l.id);
             return `
               <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs">
                 <div class="font-mono font-semibold text-amber-700 dark:text-amber-400">vs. ${other ? other.order : l.id} (${other ? other.commonName : ''})</div>
@@ -2593,27 +2624,38 @@ if (t.hasCustomTrait === false) {
    	hintIndex: 0
    };
 
-   let ALL_ORDERS = [];
+   let ordersByPhylum = {};
 
-   async function loadAllOrders() {
-      try {
-        const res = await fetch('./arthropod_orders.json');
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        ALL_ORDERS = await res.json();
-      } catch (err) {
-        console.warn('Could not load arthropod_orders.json; falling back to 23 core taxa.', err);
-        ALL_ORDERS = TAXA;
-      }
+async function loadAllOrders() {
+  const data = getCurrentPhylumData();
+  if (!data.ordersJsonUrl) {
+    ordersByPhylum[activePhylum] = data.taxa;
+    refreshScopeUI();
+    return;
+  }
 
-      refreshScopeUI();
-    if (scopeMode === 'all' && !roundAnswered && ALL_ORDERS.length > TAXA.length) {
-      startNewRound();
+  if (!ordersByPhylum[activePhylum]) {
+    try {
+      const res = await fetch(data.ordersJsonUrl);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      ordersByPhylum[activePhylum] = await res.json();
+    } catch (err) {
+      console.warn(`Could not load ${data.ordersJsonUrl}; falling back to core taxa.`, err);
+      ordersByPhylum[activePhylum] = data.taxa;
     }
   }
 
-    function getOrderSource() {
-      return ALL_ORDERS.length ? ALL_ORDERS : TAXA;
-    }
+  refreshScopeUI();
+  if (scopeMode === 'all' && !roundAnswered && ordersByPhylum[activePhylum].length > data.taxa.length) {
+    startNewRound();
+  }
+}
+
+function getOrderSource() {
+  const data = getCurrentPhylumData();
+  const list = ordersByPhylum[activePhylum];
+  return (list && list.length) ? list : data.taxa;
+}
 // -------------------------------------------------------------------------
     // 7C. PALEO & STEM-GROUP ARTHROPODA (OPTIONAL TOGGLE)
     // -------------------------------------------------------------------------
@@ -2800,11 +2842,12 @@ if (t.hasCustomTrait === false) {
 const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     let scopeMode = localStorage.getItem(SCOPE_STORAGE_KEY) === 'all' ? 'all' : 'core';
 
-   function getVisibleOrders() {
-      const all = getAllTrackedOrders();
-      const extant = scopeMode === 'core' ? all.filter(t => t.isCore) : all;
-      return includePaleo ? extant.concat(PALEO_TAXA) : extant;
-    }
+  function getVisibleOrders() {
+  const all = getAllTrackedOrders();
+  const extant = scopeMode === 'core' ? all.filter(t => t.isCore) : all;
+  const paleo = getCurrentPhylumData().paleoTaxa || [];
+  return includePaleo ? extant.concat(paleo) : extant;
+}
 
     function refreshScopeUI() {
       const scopeSel = document.getElementById('globalScopeSelect');
@@ -2998,15 +3041,16 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     }
 
     function getAllTrackedOrders() {
-      const seen = new Set(TAXA.map(t => t.order.toLowerCase()));
-      const merged = TAXA.map(t => ({ ...t, isCore: true }));
+      const data = getCurrentPhylumData();
+  const seen = new Set(data.taxa.map(t => t.order.toLowerCase()));
+  const merged = data.taxa.map(t => ({ ...t, isCore: true }));
 
       getOrderSource().forEach(o => {
         if (!o || !o.order) return;
         const key = o.order.toLowerCase();
         if (seen.has(key)) return;
         seen.add(key);
-        const customTrait = o.keyTrait || EXTRA_ORDER_TRAITS[o.order] || '';
+        const customTrait = o.keyTrait || (data.extraOrderTraits && data.extraOrderTraits[o.order]) || '';
         merged.push({
           id: `order_${key.replace(/[^a-z0-9]+/g, '_')}`,
           scientificName: o.order,
@@ -3080,7 +3124,98 @@ const RANK_COMMON_NAMES = {
         Talitridae: 'Beach Hoppers'
       }
     };
+// -------------------------------------------------------------------------
+    // 7D. MULTI-PHYLUM REGISTRY (ARTHROPODA + ECHINODERMATA)
+    // -------------------------------------------------------------------------
+    const ECHINODERM_INAT_IDS = {
+      Asteroidea: 47672,
+      Ophiuroidea: 48836,
+      Echinoidea: 47548,
+      Holothuroidea: 47674,
+      Crinoidea: 48837
+    };
 
+    const ECHINODERM_TAXA = [
+      {
+        id: 'ech_paxillosida',
+        scientificName: 'Paxillosida',
+        commonName: 'Comb Sea Stars',
+        subphylum: 'Eleutherozoa',
+        class: 'Asteroidea',
+        order: 'Paxillosida',
+        iNatTaxonName: 'Paxillosida',
+        clues: [
+          'Free-living, pentaradial echinoderm with five arms broadly joined to a central disc.',
+          'Tube feet lack terminal suction discs (pointed for burrowing in soft sediment).',
+          'Body margin bordered by prominent, block-like marginal ossicle plates.',
+          'Lacks an anus; indigestible prey remains are expelled through the mouth.'
+        ],
+        keyTrait: 'Sea stars with pointed tube feet (no suckers), prominent marginal plates, and no anus.',
+        lookalikeIds: []
+      }
+    ];
+
+    const ECHINODERM_PALEO_TAXA = [
+      {
+        id: 'ech_paleo_blastoidea',
+        scientificName: 'Blastoidea',
+        commonName: 'Blastoids',
+        subphylum: 'Pelmatozoa',
+        class: 'Blastoidea',
+        order: 'Blastoidea',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Silurian to Permian',
+        fossilImageUrl: '',
+        fossilImageCredit: 'Wikimedia Commons',
+        clues: [
+          'Stalked, sessile echinoderm with a compact, bud-shaped theca (calyx).',
+          'Five prominent petal-shaped ambulacra radiate symmetrically from the summit.',
+          'Internal folded respiratory structures (hydrospires) lie beneath each ambulacrum.',
+          'Mouth sits centrally at the apex surrounded by five spiracles.'
+        ],
+        keyTrait: 'Bud-shaped theca with five petaloid ambulacra and internal hydrospires.',
+        lookalikeIds: []
+      }
+    ];
+
+    const ECHINODERM_CONTRAST_PAIRS = [];
+
+    const PHYLUM_STORAGE_KEY = 'key_lab_active_phylum_v1';
+    let activePhylum = localStorage.getItem(PHYLUM_STORAGE_KEY) || 'Arthropoda';
+
+    const PHYLA_DATA = {
+      Arthropoda: {
+        label: 'Arthropoda',
+        subtitle: 'Phylum Arthropoda • 23 Core Taxa',
+        taxa: TAXA,
+        paleoTaxa: PALEO_TAXA,
+        contrastPairs: CONTRAST_PAIRS,
+        extraChildren: EXTRA_CHILDREN,
+        extraHints: EXTRA_HINTS,
+        rankCommonNames: RANK_COMMON_NAMES,
+        inatTaxonIds: INAT_TAXON_IDS,
+        extraOrderTraits: EXTRA_ORDER_TRAITS,
+        ordersJsonUrl: './arthropod_orders.json'
+      },
+      Echinodermata: {
+        label: 'Echinodermata',
+        subtitle: 'Phylum Echinodermata • Extant & Paleo',
+        taxa: ECHINODERM_TAXA,
+        paleoTaxa: ECHINODERM_PALEO_TAXA,
+        contrastPairs: ECHINODERM_CONTRAST_PAIRS,
+        extraChildren: { order: {}, family: {} },
+        extraHints: {},
+        rankCommonNames: { phylum: {}, subphylum: {}, order: {} },
+        inatTaxonIds: ECHINODERM_INAT_IDS,
+        extraOrderTraits: {},
+        ordersJsonUrl: null
+      }
+    };
+
+    function getCurrentPhylumData() {
+      return PHYLA_DATA[activePhylum] || PHYLA_DATA.Arthropoda;
+    }
     function isCommonNamesOn() {
       const recallToggle = document.getElementById('recallCommonNamesToggle');
       if (recallToggle) return recallToggle.checked;
@@ -3127,30 +3262,31 @@ const RANK_COMMON_NAMES = {
       populateDropdowns(true);
       if (recallState && recallState.expected.length) renderRecallChips();
     }
-    function buildBranchMap(rank) {
-      const source = getVisibleOrders();
-      const map = {};
-      if (rank === 'phylum') {
-        map['Arthropoda'] = [...new Set(source.map(t => t.subphylum))].sort();
-      } else if (rank === 'subphylum') {
-        source.forEach(t => {
-          if (!map[t.subphylum]) map[t.subphylum] = new Set();
-          map[t.subphylum].add(t.class);
-        });
-        Object.keys(map).forEach(k => map[k] = [...map[k]].sort());
-      } else if (rank === 'class') {
-        source.forEach(t => {
-          if (!map[t.class]) map[t.class] = new Set();
-          map[t.class].add(t.order);
-        });
-        Object.keys(map).forEach(k => map[k] = [...map[k]].sort());
-      } else if (rank === 'order') {
-        Object.assign(map, EXTRA_CHILDREN.order);
-      } else if (rank === 'family') {
-        Object.assign(map, EXTRA_CHILDREN.family);
-      }
-      return map;
-    }
+   function buildBranchMap(rank) {
+  const source = getVisibleOrders();
+  const extra = getCurrentPhylumData().extraChildren || { order: {}, family: {} };
+  const map = {};
+  if (rank === 'phylum') {
+    map[activePhylum] = [...new Set(source.map(t => t.subphylum))].sort();
+  } else if (rank === 'subphylum') {
+    source.forEach(t => {
+      if (!map[t.subphylum]) map[t.subphylum] = new Set();
+      map[t.subphylum].add(t.class);
+    });
+    Object.keys(map).forEach(k => map[k] = [...map[k]].sort());
+  } else if (rank === 'class') {
+    source.forEach(t => {
+      if (!map[t.class]) map[t.class] = new Set();
+      map[t.class].add(t.order);
+    });
+    Object.keys(map).forEach(k => map[k] = [...map[k]].sort());
+  } else if (rank === 'order') {
+    Object.assign(map, extra.order);
+  } else if (rank === 'family') {
+    Object.assign(map, extra.family);
+  }
+  return map;
+}
 
     function initRecallTab() {
       const rankSel = document.getElementById('recallRankSelect');
@@ -3431,21 +3567,23 @@ function submitRecallGuess() {
           `Complete: all ${total} ${childLabel.toLowerCase()} named for ${recallState.parent} (${tag}).`;
       }
     }
-   function getBranchTraitHint(rank, name) {
-      if (rank === 'phylum') {
-        const match = TAXA.find(t => t.subphylum === name);
-        return match ? `Includes Class ${match.class} (e.g., ${match.commonName}).` : '';
-      }
-      if (rank === 'subphylum') {
-        const match = TAXA.find(t => t.class === name);
-        return match ? `Includes Order ${match.order} (e.g., ${match.commonName}).` : '';
-      }
-      if (rank === 'class') {
-        const match = TAXA.find(t => t.order === name);
-        return match ? `${match.commonName}. ${match.keyTrait}` : '';
-      }
-      return EXTRA_HINTS[name] || '';
-    }
+
+  function getBranchTraitHint(rank, name) {
+  const data = getCurrentPhylumData();
+  if (rank === 'phylum') {
+    const match = data.taxa.find(t => t.subphylum === name);
+    return match ? `Includes Class ${match.class} (e.g., ${match.commonName}).` : '';
+  }
+  if (rank === 'subphylum') {
+    const match = data.taxa.find(t => t.class === name);
+    return match ? `Includes Order ${match.order} (e.g., ${match.commonName}).` : '';
+  }
+  if (rank === 'class') {
+    const match = data.taxa.find(t => t.order === name);
+    return match ? `${match.commonName}. ${match.keyTrait}` : '';
+  }
+  return (data.extraHints && data.extraHints[name]) || '';
+}
 
     function showRecallHint() {
       const hintBox = document.getElementById('recallHintBox');
@@ -3575,6 +3713,33 @@ const includePaleoToggle = document.getElementById('includePaleoToggle');
           startNewRound();
         });
       }
+const globalPhylumSel = document.getElementById('globalPhylumSelect');
+if (globalPhylumSel) {
+  globalPhylumSel.value = activePhylum;
+  const initData = getCurrentPhylumData();
+  const initSub = document.getElementById('headerSubtitle');
+  const initLbl = document.getElementById('formPhylumLabel');
+  if (initSub) initSub.textContent = initData.subtitle;
+  if (initLbl) initLbl.textContent = `Phylum: ${initData.label}`;
+
+  globalPhylumSel.addEventListener('change', async () => {
+    activePhylum = globalPhylumSel.value;
+    localStorage.setItem(PHYLUM_STORAGE_KEY, activePhylum);
+    seenInCycle = new Set();
+    lookalikeQueue = [];
+
+    const data = getCurrentPhylumData();
+    const subEl = document.getElementById('headerSubtitle');
+    const lblEl = document.getElementById('formPhylumLabel');
+    if (subEl) subEl.textContent = data.subtitle;
+    if (lblEl) lblEl.textContent = `Phylum: ${data.label}`;
+
+    await loadAllOrders();
+    initContrastTab();
+    refreshScopeUI();
+    startNewRound();
+  });
+}
 const globalScopeSel = document.getElementById('globalScopeSelect');
       if (globalScopeSel) {
         globalScopeSel.value = scopeMode;
