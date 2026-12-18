@@ -398,6 +398,37 @@
           </table>
         </div>
       </div>
+<!-- Branch Recall Mastery Table -->
+   <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+       <div>
+         <h2 class="text-base font-bold">Branch Recall Mastery (Set Recall)</h2>
+         <p class="text-xs text-slate-500 dark:text-slate-400">
+           Clean clear (0 hints, no reveal): 1d / 3d / 7d / 21d. Assisted clear (used Hint): streak flat, 12h. Reveal Missing: reset streak, 1 min.
+         </p>
+       </div>
+       <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400" id="branchStatsScopeLabel"></span>
+     </div>
+
+     <div class="overflow-x-auto">
+       <table class="w-full text-left border-collapse text-xs sm:text-sm">
+         <thead>
+           <tr class="border-b border-slate-200 dark:border-slate-700 font-mono text-[11px] uppercase text-slate-500 dark:text-slate-400">
+             <th class="py-2 pr-3">Branch</th>
+             <th class="py-2 px-3">Rank</th>
+             <th class="py-2 px-3 text-right">Best</th>
+             <th class="py-2 px-3 text-right">Clean / Att</th>
+             <th class="py-2 px-3 text-right">Streak</th>
+             <th class="py-2 px-3">Last Missed</th>
+             <th class="py-2 pl-3 text-right">Next Review</th>
+           </tr>
+         </thead>
+         <tbody id="branchStatsTableBody" class="divide-y divide-slate-200 dark:divide-slate-800">
+           <!-- Populated by JS -->
+         </tbody>
+       </table>
+     </div>
+   </div>
     </section>
 
     <!-- ==================== TAB 4: TAXONOMIC TREE EXPLORER ==================== -->
@@ -491,6 +522,9 @@
 
     <div id="recallHintBox" class="hidden mt-3 p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 text-xs sm:text-sm text-sky-900 dark:text-sky-200"></div>
     <div id="recallStatusMsg" class="mt-3 text-xs font-mono text-slate-600 dark:text-slate-300"></div>
+<p class="mt-2 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+   Note: Branch progress is only recorded when a round resolves (all branches found, or Reveal Missing clicked). Switching parents or clearing mid-round does not count as an attempt.
+ </p>
   </div>
 </section>
 
@@ -1335,6 +1369,91 @@ const INAT_TAXON_IDS = {
     // -------------------------------------------------------------------------
     const STORAGE_KEY = 'arthropod_key_lab_srs_v1';
     const SESSION_KEY = 'arthropod_key_lab_session_v1';
+const BRANCH_SRS_KEY = 'arthropod_branch_recall_v1';
+ let branchSrsData = loadBranchSRSData();
+
+ function loadBranchSRSData() {
+   try {
+     const raw = localStorage.getItem(BRANCH_SRS_KEY);
+     if (raw) return JSON.parse(raw);
+   } catch (e) {
+     console.warn('Could not read branch SRS data from localStorage:', e);
+   }
+   return {};
+ }
+
+ function saveBranchSRSData() {
+   try {
+     localStorage.setItem(BRANCH_SRS_KEY, JSON.stringify(branchSrsData));
+   } catch (e) {
+     console.warn('Could not save branch SRS data to localStorage:', e);
+     showToast('Branch recall progress could not be saved.', 'warning');
+   }
+ }
+
+ function getBranchKey(rank, parent) {
+   // Order/family lists come from EXTRA_CHILDREN and do not change with Core vs All Orders
+   const isExtra = rank === 'order' || rank === 'family';
+   const scopePrefix = isExtra ? 'extra' : scopeMode;
+   return `${scopePrefix}:${rank}:${parent}`;
+ }
+
+ function getBranchStats(rank, parent, total) {
+   const key = getBranchKey(rank, parent);
+   if (!branchSrsData[key]) {
+     return {
+       attempts: 0,
+       cleanClears: 0,
+       bestFound: 0,
+       total: total || 0,
+       streak: 0,
+       nextReview: 0,
+       lastMissed: [],
+       lastPracticed: 0
+     };
+   }
+   return branchSrsData[key];
+ }
+
+ function recordBranchOutcome(rank, parent, foundCount, total, usedHint, usedReveal, missedNames) {
+   const key = getBranchKey(rank, parent);
+   const prev = getBranchStats(rank, parent, total);
+   const now = Date.now();
+   const HOUR = 60 * 60 * 1000;
+   const DAY = 24 * HOUR;
+
+   const updated = {
+     ...prev,
+     attempts: prev.attempts + 1,
+     bestFound: Math.max(prev.bestFound || 0, foundCount),
+     total,
+     lastPracticed: now
+   };
+
+   if (usedReveal && missedNames.length > 0) {
+     // Missed
+     updated.streak = 0;
+     updated.lastMissed = missedNames;
+     updated.nextReview = now + 60 * 1000;
+   } else if (usedHint) {
+     // Assisted clear: hold streak flat, review sooner
+     updated.lastMissed = [];
+     updated.nextReview = now + 12 * HOUR;
+   } else {
+     // Clean clear
+     updated.cleanClears = (prev.cleanClears || 0) + 1;
+     updated.streak = (prev.streak || 0) + 1;
+     updated.lastMissed = [];
+     if (updated.streak === 1) updated.nextReview = now + 1 * DAY;
+     else if (updated.streak === 2) updated.nextReview = now + 3 * DAY;
+     else if (updated.streak === 3) updated.nextReview = now + 7 * DAY;
+     else updated.nextReview = now + 21 * DAY;
+   }
+
+   branchSrsData[key] = updated;
+   saveBranchSRSData();
+   renderRecallBanner();
+ }
     const SCORE_STEPS = [100, 80, 60, 40, 25]; // 0, 1, 2, 3, 4 clues revealed
 
     let srsData = loadSRSData();
@@ -2082,7 +2201,51 @@ updateSRS(pair.idA, isOk);
           <td class="py-2.5 pl-3 text-right font-mono text-[11px]">${formatDue(stats.nextReview)}</td>
         </tr>
       `).join('');
-    }
+   renderBranchStatsTable();
+ }
+
+ function renderBranchStatsTable() {
+   const tbody = document.getElementById('branchStatsTableBody');
+   const scopeLabel = document.getElementById('branchStatsScopeLabel');
+   if (!tbody) return;
+
+   if (scopeLabel) {
+     scopeLabel.textContent = scopeMode === 'core'
+       ? 'Showing Core scope + starter sets'
+       : 'Showing All Orders scope + starter sets';
+   }
+
+   const ranks = ['phylum', 'subphylum', 'class', 'order', 'family'];
+   const rows = [];
+
+   ranks.forEach(rank => {
+     const map = buildBranchMap(rank);
+     Object.keys(map).sort().forEach(parent => {
+       const total = map[parent].length;
+       const stats = getBranchStats(rank, parent, total);
+       rows.push({ rank, parent, total, stats });
+     });
+   });
+
+   rows.sort((a, b) => a.stats.nextReview - b.stats.nextReview);
+
+   tbody.innerHTML = rows.map(({ rank, parent, total, stats }) => {
+     const missedText = stats.lastMissed && stats.lastMissed.length
+       ? stats.lastMissed.join(', ')
+       : '-';
+     return `
+       <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+         <td class="py-2.5 pr-3 font-semibold">${parent}</td>
+         <td class="py-2.5 px-3 font-mono text-[11px] uppercase text-slate-500 dark:text-slate-400">${rank}</td>
+         <td class="py-2.5 px-3 text-right font-mono">${stats.attempts ? `${stats.bestFound}/${total}` : `0/${total}`}</td>
+         <td class="py-2.5 px-3 text-right font-mono">${stats.cleanClears} / ${stats.attempts}</td>
+         <td class="py-2.5 px-3 text-right font-mono">${stats.streak}</td>
+         <td class="py-2.5 px-3 text-xs text-slate-500 dark:text-slate-400">${missedText}</td>
+         <td class="py-2.5 pl-3 text-right font-mono text-[11px]">${formatDue(stats.nextReview)}</td>
+       </tr>
+     `;
+   }).join('');
+ }
 
     // -------------------------------------------------------------------------
     // 7. TAXONOMIC TREE EXPLORER
@@ -2283,14 +2446,16 @@ if (t.hasCustomTrait === false) {
       Pseudanophthalmus: 'Eyeless cave carabid beetle genus.'
     };
 
-    let recallState = {
-      rank: 'subphylum',
-      parent: '',
-      expected: [],
-      found: new Set(),
-      revealed: false,
-      hintIndex: 0
-    };
+   let recallState = {
+   	rank: 'subphylum',
+   	parent: '',
+   	expected: [],
+  	 found: new Set(),
+  	 revealed: false,
+   	usedHint: false,
+   	roundResolved: false,
+   	hintIndex: 0
+   };
 
    let ALL_ORDERS = [];
 
@@ -2564,16 +2729,31 @@ const hintBtn = document.getElementById('recallHintBtn');
       });
 
      revealBtn.addEventListener('click', () => {
-     if (!recallState.revealed && recallState.rank === 'class') {
-       const missed = recallState.expected.filter(n => !recallState.found.has(n));
-       missed.forEach(name => {
-         const missedTaxon = getAllTrackedOrders().find(t => t.order.toLowerCase() === name.toLowerCase());
-         if (missedTaxon) updateSRS(missedTaxon.id, false);
-       });
+     const missed = recallState.expected.filter(n => !recallState.found.has(n));
+     if (!recallState.roundResolved) {
+       if (recallState.rank === 'class') {
+         missed.forEach(name => {
+           const missedTaxon = getAllTrackedOrders().find(t => t.order.toLowerCase() === name.toLowerCase());
+           if (missedTaxon) updateSRS(missedTaxon.id, false);
+         });
+       }
+       if (missed.length > 0) {
+         recordBranchOutcome(
+           recallState.rank,
+           recallState.parent,
+           recallState.found.size,
+           recallState.expected.length,
+           recallState.usedHint,
+           true,
+           missed
+         );
+         recallState.roundResolved = true;
+       }
      }
      recallState.revealed = true;
      renderRecallChips();
    });
+
 if (hintBtn) hintBtn.addEventListener('click', showRecallHint);
 const recallCommonToggle = document.getElementById('recallCommonNamesToggle');
       if (recallCommonToggle) {
@@ -2595,6 +2775,31 @@ const recallCommonToggle = document.getElementById('recallCommonNamesToggle');
       if (keys.length) loadRecallPrompt(rank, keys[0]);
     }
 
+    function renderRecallBanner() {
+      const banner = document.getElementById('recallTargetBanner');
+      if (!banner || !recallState.parent) return;
+
+      const childLabel = CHILD_RANK_LABELS[recallState.rank];
+      const stats = getBranchStats(recallState.rank, recallState.parent, recallState.expected.length);
+      const isExtra = recallState.rank === 'order' || recallState.rank === 'family';
+      const scopeTag = isExtra ? 'starter set' : (scopeMode === 'core' ? 'Core scope' : 'All Orders scope');
+
+      let metaLine = 'Not completed yet';
+      if (stats.attempts > 0) {
+        const missedText = stats.lastMissed && stats.lastMissed.length
+          ? ` | Last missed: ${stats.lastMissed.join(', ')}`
+          : '';
+        metaLine = `Best: ${stats.bestFound}/${stats.total} | Clean clears: ${stats.cleanClears}/${stats.attempts} | Streak: ${stats.streak}${missedText}`;
+      }
+
+      banner.innerHTML =
+        `<div class="flex flex-wrap items-center justify-between gap-2">` +
+          `<div class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">${recallState.rank} (${scopeTag})</div>` +
+        `</div>` +
+        `<div class="text-lg font-bold">${recallState.parent} <span class="font-normal text-sm text-slate-500 dark:text-slate-400">-> name all ${childLabel.toLowerCase()}</span></div>` +
+        `<div class="mt-1.5 text-[11px] font-mono text-slate-500 dark:text-slate-400">${metaLine}</div>`;
+    }
+
     function loadRecallPrompt(rank, parent) {
       const map = buildBranchMap(rank);
       recallState = {
@@ -2603,13 +2808,12 @@ const recallCommonToggle = document.getElementById('recallCommonNamesToggle');
         expected: map[parent] || [],
         found: new Set(),
         revealed: false,
+        usedHint: false,
+        roundResolved: false,
         hintIndex: 0
       };
 
-      const childLabel = CHILD_RANK_LABELS[rank];
-      document.getElementById('recallTargetBanner').innerHTML =
-        `<div class="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">${rank}</div>` +
-        `<div class="text-lg font-bold">${parent} <span class="font-normal text-sm text-slate-500 dark:text-slate-400">-> name all ${childLabel.toLowerCase()}</span></div>`;
+      renderRecallBanner();
 
       document.getElementById('recallGuessInput').value = '';
       document.getElementById('recallStatusMsg').textContent = '';
@@ -2758,7 +2962,23 @@ function submitRecallGuess() {
       }
 
       if (foundCount === total && total > 0) {
-        document.getElementById('recallStatusMsg').textContent = `Complete: all ${total} ${childLabel.toLowerCase()} named for ${recallState.parent}.`;
+        if (!recallState.roundResolved && !recallState.revealed) {
+          recordBranchOutcome(
+            recallState.rank,
+            recallState.parent,
+            foundCount,
+            total,
+            recallState.usedHint,
+            false,
+            []
+          );
+          recallState.roundResolved = true;
+        }
+        const tag = recallState.revealed
+          ? 'revealed'
+          : (recallState.usedHint ? 'assisted clear recorded (12h review)' : 'clean clear recorded');
+        document.getElementById('recallStatusMsg').textContent =
+          `Complete: all ${total} ${childLabel.toLowerCase()} named for ${recallState.parent} (${tag}).`;
       }
     }
    function getBranchTraitHint(rank, name) {
@@ -2780,6 +3000,7 @@ function submitRecallGuess() {
     function showRecallHint() {
       const hintBox = document.getElementById('recallHintBox');
       const missing = recallState.expected.filter(n => !recallState.found.has(n));
+      recallState.usedHint = true;
       if (!missing.length) {
         hintBox.classList.remove('hidden');
         hintBox.textContent = 'All branches have already been found.';
@@ -2867,11 +3088,14 @@ document.getElementById('subphylumFilterSelect').addEventListener('change', () =
         document.getElementById('resetConfirmBar').classList.add('hidden');
       });
       document.getElementById('confirmResetYes').addEventListener('click', () => {
-        srsData = {};
-        saveSRSData();
-        localStorage.removeItem(SESSION_KEY);
-        sessionScore = 0;
-        sessionStreak = 0;
+       srsData = {};
+       saveSRSData();
+       localStorage.removeItem(SESSION_KEY);
+       branchSrsData = {};
+       localStorage.removeItem(BRANCH_SRS_KEY);
+       sessionScore = 0;
+       sessionStreak = 0;
+       specimenCounter = 0;
         lookalikeQueue = [];
         document.getElementById('resetConfirmBar').classList.add('hidden');
         updateHeaderStats();
