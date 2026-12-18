@@ -2312,6 +2312,72 @@ updateSRS(pair.idA, isOk);
       });
     }
 
+const treePhotoCache = {};
+
+    async function fetchTreePhotos(taxon) {
+      if (treePhotoCache[taxon.id]) return treePhotoCache[taxon.id];
+
+      const orderKey = taxon.iNatTaxonName || taxon.scientificName;
+      const taxonId = taxon.inatId ?? INAT_TAXON_IDS[orderKey];
+      if (!Number.isInteger(taxonId)) {
+        return { error: `No iNaturalist taxon_id configured for "${orderKey}".`, photos: [] };
+      }
+
+      async function fetchObs(researchOnly) {
+        const params = new URLSearchParams({
+          taxon_id: String(taxonId),
+          photos: 'true',
+          per_page: '10',
+          page: '1',
+          order_by: 'votes'
+        });
+        if (researchOnly) params.set('quality_grade', 'research');
+
+        const res = await fetch(`https://api.inaturalist.org/v1/observations?${params.toString()}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return (data.results || []).filter(r => r.photos && r.photos.length > 0);
+      }
+
+      try {
+        let results = await fetchObs(true);
+        if (!results.length) results = await fetchObs(false);
+        if (!results.length) {
+          return { error: `No photos found on iNaturalist for ${orderKey}.`, photos: [] };
+        }
+
+        const photos = results.map(r => ({
+          url: (r.photos[0].url || '').replace('square', 'medium'),
+          credit: r.user ? `iNaturalist (${r.user.login})` : 'iNaturalist'
+        }));
+        const entry = { photos, error: null };
+        treePhotoCache[taxon.id] = entry;
+        return entry;
+      } catch (err) {
+        console.error(err);
+        return { error: 'Photo unavailable (offline or API blocked).', photos: [] };
+      }
+    }
+
+    function showTreePhotoAt(photos, idx) {
+      const img = document.getElementById('treePhotoImg');
+      const status = document.getElementById('treePhotoStatus');
+      const attr = document.getElementById('treePhotoAttr');
+      if (!img || !status || !attr || !photos.length) return;
+
+      const item = photos[idx % photos.length];
+      img.onerror = () => {
+        img.classList.add('hidden');
+        status.classList.remove('hidden');
+        status.textContent = 'Image failed to load. Try Next Photo.';
+      };
+      img.onload = () => {
+        status.classList.add('hidden');
+        img.classList.remove('hidden');
+      };
+      img.src = item.url;
+      attr.textContent = `${item.credit} • ${(idx % photos.length) + 1}/${photos.length}`;
+    }
     function renderTreeDetail(t) {
       const lookalikesHtml = t.lookalikeIds.length
         ? t.lookalikeIds.map(l => {
@@ -2331,6 +2397,20 @@ updateSRS(pair.idA, isOk);
             <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.subphylum} / ${t.class}</div>
             <h3 class="text-xl font-bold mt-0.5">${t.commonName}</h3>
             <div class="font-mono text-sm text-emerald-700 dark:text-emerald-400">${t.scientificName}</div>
+          </div>
+<div id="treePhotoWrap">
+            <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
+              <img id="treePhotoImg" src="" alt="${t.scientificName} reference photo" class="hidden w-full h-full object-cover" />
+              <div id="treePhotoStatus" class="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                Loading reference photo...
+              </div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between gap-2">
+              <span id="treePhotoAttr" class="text-[11px] font-mono text-slate-400 dark:text-slate-500 truncate"></span>
+              <button id="treeNextPhotoBtn" type="button" class="hidden text-[11px] font-mono px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                Next Photo
+              </button>
+            </div>
           </div>
 
          <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm">
@@ -2352,10 +2432,34 @@ updateSRS(pair.idA, isOk);
           </div>
         </div>
       `;
+```javascript
+   const pane = document.getElementById('treeDetailPane');
+   const expectedId = t.id;
+   pane.dataset.selectedId = expectedId;
+
+   fetchTreePhotos(t).then(result => {
+     if (pane.dataset.selectedId !== expectedId) return;
+     const status = document.getElementById('treePhotoStatus');
+     const nextBtn = document.getElementById('treeNextPhotoBtn');
+     if (!status || !nextBtn) return;
+
+     if (!result.photos.length) {
+       status.textContent = result.error || 'No photo available.';
+       return;
+     }
+
+     let photoIdx = 0;
+     showTreePhotoAt(result.photos, photoIdx);
+     if (result.photos.length > 1) {
+       nextBtn.classList.remove('hidden');
+       nextBtn.onclick = () => {
+         photoIdx = (photoIdx + 1) % result.photos.length;
+         showTreePhotoAt(result.photos, photoIdx);
+       };
+     }
+   });
 if (t.hasCustomTrait === false) {
-     const expectedId = t.id;
-     const pane = document.getElementById('treeDetailPane');
-     pane.dataset.selectedId = expectedId;
+    
 
      fetchOrderSummary(t.order).then(summary => {
        if (pane.dataset.selectedId !== expectedId) return;
@@ -2519,7 +2623,47 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     }
     // Add custom diagnostic notes for any non-core order from arthropod_orders.json
     const EXTRA_ORDER_TRAITS = {
-      Opilioacarida: 'Primitive, harvestman-like mites with long legs, leathery segmented abdomens, and 2 to 3 pairs of eyes.'
+      const EXTRA_ORDER_TRAITS = {
+      // Existing entry
+      Opilioacarida: 'Primitive, harvestman-like mites with long legs, leathery segmented abdomens, and 2 to 3 pairs of eyes.',
+
+      // Chelicerata: Acari & Xiphosura
+      Ixodida: 'Obligate blood-feeding parasitiform mites with a toothed anterior hypostome and a sensory Haller\'s organ on tarsus I. Hard ticks (Ixodidae) bear a dorsal scutum, while soft ticks (Argasidae) lack one.',
+      Holothyrida: 'Heavily sclerotized, scavenging parasitiform mites (roughly 2 to 7 mm) with free coxae and larvae retaining vestigial legs IV. Distinguished by dorsolateral secretory orifices called Thon\'s organ.',
+      Mesostigmata: 'Parasitiform mites with free coxae, stigmatal pores near the leg coxae, and typically a ventral tritosternum. They lack eyes, trichobothria, and solenidia; males bear a sternal gonopore and cheliceral spermadactyl.',
+      Trombidiformes: 'Acariform mites with coxae fused to the ventral body wall. Stigmata are absent or located on the gnathosoma (basis capituli) with peritremes.',
+      Sarcoptiformes: 'Acariform mites with fused ventral coxae and undivided tarsi. Adult oribatids are typically dark and sclerotized with distinct epimeral, genital, and anal plates, concealed small palps, and antero-dorsal trichobothria.',
+      Xiphosura: 'Marine chelicerates with a broad prosomal shield and a long, mobile caudal spine (telson) used to push themselves upright. Only four extant species remain, all in family Limulidae.',
+
+      // Myriapoda: Chilopoda & Diplopoda
+      Scutigeromorpha: 'Fast-running centipedes with 15 pairs of extremely long legs, antennae roughly as long as the body, and compound eyes on the sides of the head.',
+      Lithobiomorpha: 'Fast-running centipedes with 15 pairs of walking legs and simple lateral ocelli (or eyeless) rather than compound eyes.',
+      Geophilomorpha: 'Elongate, eyeless soil centipedes with short legs and 31 to 181 leg pairs. They develop epimorphically, hatching with the adult number of segments and legs.',
+      Craterostigmomorpha: 'Small Southern Hemisphere centipede order containing a single extant species (Craterostigmus tasmanianus), restricted to Tasmania and New Zealand.',
+      Polyxenida: 'Basal, soft-bodied millipedes under 7 mm long with non-calcified body segments decorated with tufts of defensive bristles.',
+      Glomerida: 'Northern pill millipedes (about 5 to 20 mm) with 12 body segments and 17 to 19 pairs of legs. Adult males bear enlarged rear legs (telopods) used in mating.',
+      Polydesmida: 'Eyeless, flat-backed millipedes with 19 to 21 segments (mostly 20) that usually bear lateral paranota and lack a dorsal groove. Repugnatorial glands with ozopores emit defensive compounds such as hydrogen cyanide.',
+      Spirobolida: 'Smooth, cylindrical millipedes with 30 to 60 segments, no paranota, and one pair of legs on each of the first five segments. Identified by a distinct labral suture extending upward from the mouthparts.',
+      Spirostreptida: 'Cylindrical millipedes with 30 to 90 segments and no paranota. Unlike Julida, the first pair of legs in adult males is never modified, and order confirmation uses mouthpart characters.',
+
+      // Hexapoda: Entognatha & Insecta
+      Protura: 'Minute (0.5 to 2.0 mm), pale, eyeless soil hexapods lacking antennae and cerci, with enclosed mouthparts in a conical head. Front legs project forward as sensory organs, and adults reach 12 abdominal segments.',
+      Archaeognatha: 'Primitively wingless hexapods with a strongly arched thorax, paired ventral abdominal styles and vesicles, and three tails (two short cerci plus a longer median caudal filament).',
+      Zygentoma: 'Primitively wingless, flattened, tapered hexapods often covered in shimmering scales, with long thread-like antennae and three terminal filaments of roughly equal length.',
+      Ephemeroptera: 'Soft-bodied insects with incomplete metamorphosis, two to three long thread-like caudal filaments, and two pairs of cross-veined membranous wings (hind pair much smaller or absent).',
+      Plecoptera: 'Soft-bodied insects with chewing mouthparts, long antennae, two short thread-like tails, and two pairs of cross-veined membranous wings held flat over the back with fan-folded hind wings.',
+      Dermaptera: 'Elongated, flattened insects with chewing mouthparts and strong movable forceps at the tip of the abdomen. Adults are wingless or carry short hardened forewings covering folded membranous hind wings.',
+      Mantodea: 'Moderate to large elongated predators with large eyes, chewing mouthparts, and raptorial front legs. Adults typically have two pairs of wings with narrow hardened forewings and folded membranous hind wings.',
+      Phasmatodea: 'Slow-moving, stick-like herbivores with long legs, long antennae, chewing mouthparts, and gradual metamorphosis.',
+      Psocodea: 'Small insects uniting free-living barklice/booklice (narrow neck, filiform antennae, reduced wing venation or wingless) with wingless ectoparasitic lice (reduced eyes, short antennae, stout clinging claws).',
+      Psocoptera: 'Barklice and booklice: small insects with a narrow neck between head and thorax, thread-like antennae, and either roof-like wings with reduced venation or no wings.',
+      Phthiraptera: 'Obligate ectoparasitic lice of birds and mammals: wingless with flattened bodies, reduced eyes, short antennae, and stout legs with strong claws for clinging.',
+      Thysanoptera: 'Tiny, narrow insects with short antennae that are either wingless or bear two pairs of long, narrow wings fringed with long hairs.',
+      Neuroptera: 'Holometabolous insects with chewing mouthparts, long antennae, and two pairs of membranous wings bearing many cross-veins, typically held roof-like at rest.',
+      Megaloptera: 'Dobsonflies, fishflies, and alderflies: large-winged insects with aquatic larvae, closely allied with (and sometimes included in) Neuroptera.',
+      Mecoptera: 'Insects with two pairs of similar membranous wings not held roof-like at rest and antennae that are not short and bristly. Males often hold an enlarged terminal abdominal segment over the body like a scorpion\'s stinger.',
+      Siphonaptera: 'Wingless, laterally flattened, teardrop-shaped blood-feeding ectoparasites with piercing-sucking mouthparts and jumping hind legs, often bearing genal or pronotal bristle combs (ctenidia).',
+      Strepsiptera: 'Dimorphic holometabolous endoparasites: females stay larviform, legless, and wingless in the host, while free-living males have raspberry-like eyes, branched antennae, clubbed forewings, and large fan-shaped hind wings.'
     };
 
     const wikiSummaryCache = {};
