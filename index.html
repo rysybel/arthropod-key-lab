@@ -145,6 +145,11 @@
             <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-sky-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
             <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Common Names</span>
           </label>
+<label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="newBeforeMissedToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            <span class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200">Show new taxa before missed taxa</span>
+          </label>
 <select id="subphylumFilterSelect" aria-label="Filter drill by subphylum" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="all">All Subphyla (23)</option>
             <option value="Chelicerata">Chelicerata</option>
@@ -1343,6 +1348,8 @@ const INAT_TAXON_IDS = {
     let lookalikeQueue = []; // Queue of { taxonId, countdown }
     let fetchedPhotos = [];
     let currentPhotoIdx = 0;
+let seenInCycle = new Set();
+    let seenCycleKey = '';
 
     function loadSRSData() {
       try {
@@ -1538,15 +1545,61 @@ const INAT_TAXON_IDS = {
         ? visibleOrders
         : visibleOrders.filter(t => t.subphylum === selectedSubphylum);
 
+      const newBeforeMissed = document.getElementById('newBeforeMissedToggle')?.checked;
+      const badge = document.getElementById('lookalikeQueueBadge');
+
+      // Tick lookalike queue once per round regardless of mode
       for (let i = 0; i < lookalikeQueue.length; i++) {
         lookalikeQueue[i].countdown -= 1;
       }
+
+      if (newBeforeMissed) {
+        const cycleKey = `${scopeMode}::${selectedSubphylum}`;
+        if (cycleKey !== seenCycleKey) {
+          seenCycleKey = cycleKey;
+          seenInCycle = new Set();
+        }
+
+        let unseen = allowedTaxa.filter(t => !seenInCycle.has(t.id));
+        if (unseen.length === 0) {
+          seenInCycle.clear();
+          unseen = allowedTaxa.filter(t => !currentTaxon || t.id !== currentTaxon.id);
+          if (unseen.length === 0) unseen = allowedTaxa;
+        }
+
+        // Only pull a queued lookalike early if it has not been seen in this cycle
+        const readyIdx = lookalikeQueue.findIndex(item => {
+          if (item.countdown > 0) return false;
+          return unseen.some(t => t.id === item.taxonId);
+        });
+
+        if (readyIdx !== -1) {
+          const queued = lookalikeQueue.splice(readyIdx, 1)[0];
+          const found = unseen.find(t => t.id === queued.taxonId);
+          if (found) {
+            seenInCycle.add(found.id);
+            badge.classList.remove('hidden');
+            return found;
+          }
+        }
+        badge.classList.add('hidden');
+
+        // Pick randomly from due unseen taxa first, otherwise any unseen taxon
+        const now = Date.now();
+        const dueUnseen = unseen.filter(t => getTaxonStats(t.id).nextReview <= now);
+        const pool = dueUnseen.length > 0 ? dueUnseen : unseen;
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+        seenInCycle.add(chosen.id);
+        return chosen;
+      }
+
+      // Original behavior: missed/lookalike queue overrides immediately
       const readyIdx = lookalikeQueue.findIndex(item => {
         if (item.countdown > 0) return false;
         const t = visibleOrders.find(x => x.id === item.taxonId);
         return t && (selectedSubphylum === 'all' || t.subphylum === selectedSubphylum);
       });
-      const badge = document.getElementById('lookalikeQueueBadge');
 
       if (readyIdx !== -1) {
         const queued = lookalikeQueue.splice(readyIdx, 1)[0];
@@ -2766,6 +2819,18 @@ const commonNamesToggle = document.getElementById('commonNamesToggle');
         commonNamesToggle.checked = localStorage.getItem('arthropod_common_names') === 'true';
         commonNamesToggle.addEventListener('change', () => {
           syncCommonNamesToggles(commonNamesToggle.checked);
+        });
+      }
+const newBeforeMissedToggle = document.getElementById('newBeforeMissedToggle');
+      if (newBeforeMissedToggle) {
+        // Default to ON when no preference has been saved yet
+        newBeforeMissedToggle.checked = localStorage.getItem('arthropod_new_before_missed') !== 'false';
+        newBeforeMissedToggle.addEventListener('change', () => {
+          localStorage.setItem('arthropod_new_before_missed', newBeforeMissedToggle.checked ? 'true' : 'false');
+          seenInCycle = new Set();
+          if (currentTaxon && newBeforeMissedToggle.checked) {
+            seenInCycle.add(currentTaxon.id);
+          }
         });
       }
 document.getElementById('subphylumFilterSelect').addEventListener('change', () => {
