@@ -106,6 +106,11 @@
             <option value="core">23 Core Orders</option>
             <option value="all">All Orders</option>
           </select>
+<label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-1.5" title="Include extinct and stem-group arthropods">
+            <input id="includePaleoToggle" type="checkbox" class="sr-only peer" />
+            <div class="w-8 h-4 bg-slate-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-amber-600 relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-4"></div>
+            <span class="text-[11px] font-mono font-semibold text-slate-600 dark:text-slate-300">Paleo</span>
+          </label>
           <div class="text-right font-mono text-[11px] leading-tight">
             <div class="text-slate-500 dark:text-slate-400">DUE: <span id="headerDueCount" class="font-semibold text-amber-600 dark:text-amber-400">0</span></div>
             <div class="text-slate-500 dark:text-slate-400">SCORE: <span id="headerSessionScore" class="font-semibold text-emerald-700 dark:text-emerald-400">0</span></div>
@@ -1391,12 +1396,12 @@ const BRANCH_SRS_KEY = 'arthropod_branch_recall_v1';
    }
  }
 
- function getBranchKey(rank, parent) {
-   // Order/family lists come from EXTRA_CHILDREN and do not change with Core vs All Orders
-   const isExtra = rank === 'order' || rank === 'family';
-   const scopePrefix = isExtra ? 'extra' : scopeMode;
-   return `${scopePrefix}:${rank}:${parent}`;
- }
+  function getBranchKey(rank, parent) {
+      // Order/family lists come from EXTRA_CHILDREN and do not change with Core/All or Paleo
+      const isExtra = rank === 'order' || rank === 'family';
+      const scopePrefix = isExtra ? 'extra' : `${scopeMode}${includePaleo ? '+paleo' : ''}`;
+      return `${scopePrefix}:${rank}:${parent}`;
+    }
 
  function getBranchStats(rank, parent, total) {
    const key = getBranchKey(rank, parent);
@@ -1804,6 +1809,19 @@ if (!currentTaxon.clues || currentTaxon.clues.length === 0) {
       const container = document.getElementById('photoContainer');
       const nextBtn = document.getElementById('nextPhotoBtn');
       const sourceTag = document.getElementById('specimenSourceTag');
+
+if (taxon.fossilImageUrl) {
+     container.classList.remove('hidden');
+     nextBtn.classList.add('hidden');
+     sourceTag.textContent = `FOSSIL • ${taxon.geologicRange || 'EXTINCT'}`;
+     fetchedPhotos = [{
+       url: taxon.fossilImageUrl,
+       credit: `${taxon.fossilImageCredit || 'Wikimedia Commons'} (fossil specimen)`
+     }];
+     currentPhotoIdx = 0;
+     showCurrentPhoto();
+     return;
+   }
 
       if (!photoMode && taxon.isCore !== false) {
         container.classList.add('hidden');
@@ -2292,6 +2310,7 @@ updateSRS(pair.idA, isOk);
               <button type="button" data-tree-id="${t.id}" class="tree-node w-full text-left px-3 py-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 flex items-center justify-between transition">
                 <div>
                   <span class="font-medium text-sm">${t.order}</span>
+${t.isExtinct ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-mono text-[10px]">†</span>' : ''}
                   <span class="text-xs text-slate-500 dark:text-slate-400 ml-1.5">${t.commonName}</span>
                 </div>
                 ${getMasteryBadge(t.id)}
@@ -2316,6 +2335,18 @@ const treePhotoCache = {};
 
     async function fetchTreePhotos(taxon) {
       if (treePhotoCache[taxon.id]) return treePhotoCache[taxon.id];
+
+if (taxon.fossilImageUrl) {
+     const entry = {
+       photos: [{
+         url: taxon.fossilImageUrl,
+         credit: `${taxon.fossilImageCredit || 'Wikimedia Commons'} (fossil)`
+       }],
+       error: null
+     };
+     treePhotoCache[taxon.id] = entry;
+     return entry;
+   }
 
       const orderKey = taxon.iNatTaxonName || taxon.scientificName;
       const taxonId = taxon.inatId ?? INAT_TAXON_IDS[orderKey];
@@ -2397,6 +2428,7 @@ const treePhotoCache = {};
             <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400">${t.subphylum} / ${t.class}</div>
             <h3 class="text-xl font-bold mt-0.5">${t.commonName}</h3>
             <div class="font-mono text-sm text-emerald-700 dark:text-emerald-400">${t.scientificName}</div>
+${t.isExtinct ? `<div class="mt-1 inline-block px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-mono text-[10px] font-semibold">EXTINCT • ${t.geologicRange}</div>` : ''}
           </div>
 <div id="treePhotoWrap">
             <div class="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center">
@@ -2582,12 +2614,196 @@ if (t.hasCustomTrait === false) {
     function getOrderSource() {
       return ALL_ORDERS.length ? ALL_ORDERS : TAXA;
     }
+// -------------------------------------------------------------------------
+    // 7C. PALEO & STEM-GROUP ARTHROPODA (OPTIONAL TOGGLE)
+    // -------------------------------------------------------------------------
+    const PALEO_STORAGE_KEY = 'arthropod_include_paleo_v1';
+    let includePaleo = localStorage.getItem(PALEO_STORAGE_KEY) === 'true';
+
+    const PALEO_TAXA = [
+      // STEM-GROUP ARTHROPODA
+      {
+        id: 'paleo_radiodonta',
+        scientificName: 'Radiodonta',
+        commonName: 'Radiodonts (e.g., Anomalocaris)',
+        subphylum: 'Stem-Group Arthropoda',
+        class: 'Dinocaridida',
+        order: 'Radiodonta',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Cambrian to Devonian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Anomalocaris_canadensis_fossil_1.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (Ghedoghedo, CC BY-SA 3.0)',
+        clues: [
+          'Soft-bodied, unmineralized stem-group arthropod with no calcified dorsal shield or jointed walking legs.',
+          'Body flanked by a series of overlapping, flexible lateral swimming flaps.',
+          'Paired stalked compound eyes sit on the head alongside a circular, toothed mouth (oral cone).',
+          'Bears a pair of large, segmented, spiny frontal appendages used for grasping or sifting prey.'
+        ],
+        keyTrait: 'Stem-group arthropod with segmented frontal grasping/filtering appendages, radial oral cone, and lateral swimming flaps.',
+        lookalikeIds: []
+      },
+      {
+        id: 'paleo_marrellomorpha',
+        scientificName: 'Marrellomorpha',
+        commonName: 'Marrellomorphs (e.g., Marrella)',
+        subphylum: 'Stem-Group Arthropoda',
+        class: 'Marrellida',
+        order: 'Marrellomorpha',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Cambrian to Devonian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marrella_from_Burgess_Shale_Fossils.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (Ryan Somma, CC BY 2.0)',
+        clues: [
+          'Small, unmineralized marine arthropod lacking a calcified exoskeleton.',
+          'Narrow, segmented trunk bearing numerous pairs of biramous swimming and walking appendages.',
+          'Lacks distinct three-lobed axial body division seen in trilobites.',
+          'Head shield is extended into two pairs of long, sweeping backward-curving spines.'
+        ],
+        keyTrait: 'Unmineralized head shield drawn out into long backward-sweeping spines, above a narrow multi-segmented biramous trunk.',
+        lookalikeIds: []
+      },
+      {
+        id: 'paleo_megacheira',
+        scientificName: 'Megacheira',
+        commonName: 'Great-appendage Arthropods (e.g., Leanchoilia)',
+        subphylum: 'Stem-Group Arthropoda',
+        class: 'Leanchoiliida',
+        order: 'Megacheira',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Cambrian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Leanchoilia_illecebrosa_34.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (Ghedoghedo, CC BY-SA 4.0)',
+        clues: [
+          'Small, unmineralized marine arthropod with a distinct head shield and multi-segmented trunk.',
+          'Trunk segments bear paired biramous appendages adapted for swimming and walking.',
+          'Lacks true antennae; frontal region instead holds specialized sensory-grasping limbs.',
+          'First pair of post-ocular limbs forms large, forward-directed "great appendages" (often tipped with whip-like flagella).'
+        ],
+        keyTrait: 'Unmineralized body with a pair of enlarged frontal "great appendages" in place of typical antennae.',
+        lookalikeIds: []
+      },
+
+      // TRILOBITOMORPHA - Trilobita
+      {
+        id: 'paleo_redlichiida',
+        scientificName: 'Redlichiida',
+        commonName: 'Redlichiid Trilobites (e.g., Olenellus)',
+        subphylum: 'Trilobitomorpha',
+        class: 'Trilobita',
+        order: 'Redlichiida',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Early to Middle Cambrian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Olenellus_1.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (Jstuby)',
+        clues: [
+          'Calcified three-lobed dorsal exoskeleton divided into cephalon, thorax, and pygidium.',
+          'Cephalon is typically large and semicircular with prominent genal spines.',
+          'Thorax contains many segments (often 12 or more) ending in spinose pleural tips.',
+          'Pygidium (tail plate) is very small (micropygous), often reduced to a few segments or a spine.'
+        ],
+        keyTrait: 'Early trilobite with a large semicircular cephalon, large crescent-shaped eyes, many thoracic segments, and a tiny pygidium.',
+        lookalikeIds: []
+      },
+      {
+        id: 'paleo_asaphida',
+        scientificName: 'Asaphida',
+        commonName: 'Asaphid Trilobites (e.g., Isotelus)',
+        subphylum: 'Trilobitomorpha',
+        class: 'Trilobita',
+        order: 'Asaphida',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Middle Cambrian to Silurian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Isotelus_maximus_fossil_trilobite_(Upper_Ordovician;_Adams_County,_Ohio,_USA)_1.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (James St. John, CC BY 2.0)',
+        clues: [
+          'Calcified three-lobed marine arthropod with smooth or lightly furrowed dorsal shields.',
+          'Thorax typically contains around 8 segments (sometimes 6 to 9).',
+          'Ventral cephalon bears a median suture along the doublure in most families.',
+          'Pygidium is large and rounded (isopygous), roughly equal in size to the cephalon.'
+        ],
+        keyTrait: 'Often smooth trilobite with roughly equal-sized head and tail shields (isopygous) and typically 8 thoracic segments.',
+        lookalikeIds: []
+      },
+      {
+        id: 'paleo_phacopida',
+        scientificName: 'Phacopida',
+        commonName: 'Phacopid Trilobites (e.g., Phacops)',
+        subphylum: 'Trilobitomorpha',
+        class: 'Trilobita',
+        order: 'Phacopida',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Ordovician to Devonian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Phacops_rana.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (Didier Descouens, CC BY-SA 4.0)',
+        clues: [
+          'Calcified three-lobed exoskeleton, frequently preserved enrolled into a tight defensive ball.',
+          'Thorax typically consists of 11 segments with rounded or faceted pleural tips.',
+          'Glabella (central head lobe) is often inflated and expanded forward.',
+          'Possesses distinctive schizochroal eyes with large, individually spaced calcite lenses.'
+        ],
+        keyTrait: 'Trilobite with schizochroal compound eyes (large separated lenses), inflated glabella, and commonly 11 thoracic segments.',
+        lookalikeIds: []
+      },
+
+      // CHELICERATA - Eurypterida
+      {
+        id: 'paleo_eurypterida',
+        scientificName: 'Eurypterida',
+        commonName: 'Sea Scorpions (e.g., Eurypterus)',
+        subphylum: 'Chelicerata',
+        class: 'Eurypterida',
+        order: 'Eurypterida',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Ordovician to Permian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Eurypterus_remipes_001.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (Llez, CC BY-SA 3.0)',
+        clues: [
+          'Extinct aquatic chelicerate with a dorsal prosomal shield and a 12-segmented opisthosoma.',
+          'Prosoma bears paired dorsal compound eyes plus a central pair of tiny ocelli.',
+          'Posterior pair of prosomal appendages is often expanded into flattened swimming paddles.',
+          'Abdomen tapers into a narrow postabdomen ending in a straight or curved telson (spine or paddle).'
+        ],
+        keyTrait: 'Segmented aquatic chelicerate with 12 opisthosomal segments, typically paddle-shaped last legs, and a prominent terminal telson.',
+        lookalikeIds: []
+      },
+
+      // MYRIAPODA - Arthropleurida
+      {
+        id: 'paleo_arthropleurida',
+        scientificName: 'Arthropleurida',
+        commonName: 'Giant Millipedes (e.g., Arthropleura)',
+        subphylum: 'Myriapoda',
+        class: 'Diplopoda',
+        order: 'Arthropleurida',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Silurian to Permian',
+        fossilImageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Arthropleura_fossil_Poland.jpg?width=800',
+        fossilImageCredit: 'Wikimedia Commons (Prehistorica CM, CC BY 4.0)',
+        clues: [
+          'Terrestrial myriapod with a broad, flattened trunk made of wide overlapping tergite plates.',
+          'Each tergite displays a central axial lobe flanked by wide lateral pleural lobes (superficially trilobite-like).',
+          'Underside carries numerous short, multi-segmented walking legs without venomous forcipules.',
+          'Reached extreme body lengths (up to ~2+ meters in Arthropleura) during the Carboniferous.'
+        ],
+        keyTrait: 'Flattened giant diplopod with wide, three-lobed dorsal tergite plates and no venomous forcipules.',
+        lookalikeIds: []
+      }
+    ];
 const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
     let scopeMode = localStorage.getItem(SCOPE_STORAGE_KEY) === 'all' ? 'all' : 'core';
 
-    function getVisibleOrders() {
+   function getVisibleOrders() {
       const all = getAllTrackedOrders();
-      return scopeMode === 'core' ? all.filter(t => t.isCore) : all;
+      const extant = scopeMode === 'core' ? all.filter(t => t.isCore) : all;
+      return includePaleo ? extant.concat(PALEO_TAXA) : extant;
     }
 
     function refreshScopeUI() {
@@ -3348,6 +3564,17 @@ document.getElementById('subphylumFilterSelect').addEventListener('change', () =
       initContrastTab();
       initRecallTab();
       loadAllOrders();
+const includePaleoToggle = document.getElementById('includePaleoToggle');
+      if (includePaleoToggle) {
+        includePaleoToggle.checked = includePaleo;
+        includePaleoToggle.addEventListener('change', () => {
+          includePaleo = includePaleoToggle.checked;
+          localStorage.setItem(PALEO_STORAGE_KEY, includePaleo ? 'true' : 'false');
+          seenInCycle = new Set();
+          refreshScopeUI();
+          startNewRound();
+        });
+      }
 const globalScopeSel = document.getElementById('globalScopeSelect');
       if (globalScopeSel) {
         globalScopeSel.value = scopeMode;
