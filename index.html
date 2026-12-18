@@ -3127,15 +3127,17 @@ const RANK_COMMON_NAMES = {
 // -------------------------------------------------------------------------
     // 7D. MULTI-PHYLUM REGISTRY (ARTHROPODA + ECHINODERMATA)
     // -------------------------------------------------------------------------
-    const ECHINODERM_INAT_IDS = {
+const ECHINODERM_INAT_IDS = {
       Asteroidea: 47672,
       Ophiuroidea: 48836,
       Echinoidea: 47548,
       Holothuroidea: 47674,
       Crinoidea: 48837
+      // Add verified order-level iNaturalist taxon IDs here when ready for Live Photo Mode
     };
 
     const ECHINODERM_TAXA = [
+      // ASTEROIDEA (Sea Stars)
       {
         id: 'ech_paxillosida',
         scientificName: 'Paxillosida',
@@ -3151,7 +3153,233 @@ const RANK_COMMON_NAMES = {
           'Lacks an anus; indigestible prey remains are expelled through the mouth.'
         ],
         keyTrait: 'Sea stars with pointed tube feet (no suckers), prominent marginal plates, and no anus.',
-        lookalikeIds: []
+        lookalikeIds: [
+          { id: 'ech_forcipulatida', contrastNote: 'Paxillosida have pointed tube feet without suckers and lack an anus; Forcipulatida have suckered tube feet and an anus.' },
+          { id: 'ech_valvatida', contrastNote: 'Paxillosida have pointed tube feet adapted for sand; Valvatida have suckered tube feet and often flush or bivalved pedicellariae.' }
+        ]
+      },
+      {
+        id: 'ech_valvatida',
+        scientificName: 'Valvatida',
+        commonName: 'Valvatid Sea Stars',
+        subphylum: 'Eleutherozoa',
+        class: 'Asteroidea',
+        order: 'Valvatida',
+        iNatTaxonName: 'Valvatida',
+        clues: [
+          'Free-living sea star with five (or more) arms broadly joined to a central disc.',
+          'Marginal plates bordering the arms and disc are typically conspicuous and block-like.',
+          'Tube feet bear terminal suction discs and are arranged in two rows along each ambulacrum.',
+          'Pedicellariae are usually flush with the body surface or bivalve/paddle-shaped rather than stalked.'
+        ],
+        keyTrait: 'Sea stars with conspicuous marginal plates, suckered tube feet in two rows, and flush or bivalved pedicellariae.',
+        lookalikeIds: [
+          { id: 'ech_paxillosida', contrastNote: 'Valvatida have suckered tube feet and an anus; Paxillosida have pointed tube feet and no anus.' },
+          { id: 'ech_forcipulatida', contrastNote: 'Valvatida have flush/bivalved pedicellariae and 2 rows of tube feet; Forcipulatida have stalked forceps-like pedicellariae and often 4 rows of tube feet.' }
+        ]
+      },
+      {
+        id: 'ech_forcipulatida',
+        scientificName: 'Forcipulatida',
+        commonName: 'Forcipulate Sea Stars',
+        subphylum: 'Eleutherozoa',
+        class: 'Asteroidea',
+        order: 'Forcipulatida',
+        iNatTaxonName: 'Forcipulatida',
+        clues: [
+          'Robust sea star with five (sometimes more) arms and an anus on the aboral surface.',
+          'Marginal ossicle plates are inconspicuous or reduced compared to Valvatida.',
+          'Tube feet have terminal suction discs and are commonly crowded into four rows per arm.',
+          'Bears distinctive stalked, forceps-like pedicellariae composed of three skeletal ossicles.'
+        ],
+        keyTrait: 'Sea stars with stalked three-ossicle forceps-like pedicellariae and commonly four rows of suckered tube feet.',
+        lookalikeIds: [
+          { id: 'ech_valvatida', contrastNote: 'Forcipulatida have stalked forceps-like pedicellariae and inconspicuous marginal plates; Valvatida have flush/bivalved pedicellariae and conspicuous marginals.' },
+          { id: 'ech_paxillosida', contrastNote: 'Forcipulatida have suckered tube feet and an anus; Paxillosida have pointed tube feet and no anus.' }
+        ]
+      },
+
+      // OPHIUROIDEA (Brittle Stars & Basket Stars)
+      {
+        id: 'ech_ophiurida',
+        scientificName: 'Ophiurida',
+        commonName: 'Brittle Stars',
+        subphylum: 'Eleutherozoa',
+        class: 'Ophiuroidea',
+        order: 'Ophiurida',
+        iNatTaxonName: 'Ophiurida',
+        clues: [
+          'Free-living pentaradial echinoderm with a sharply demarcated central disc.',
+          'Five slender, flexible, unbranched arms articulate cleanly against the disc margin.',
+          'Ambulacral grooves are closed internally; tube feet lack suction discs.',
+          'Lacks an anus and pedicellariae; moves via sinuous rowing strokes of the arms.'
+        ],
+        keyTrait: 'Unbranched, slender arms sharply set off from a distinct central disc, with closed ambulacral grooves and no anus.',
+        lookalikeIds: [
+          { id: 'ech_euryalida', contrastNote: 'Ophiurida have unbranched arms moving mainly side-to-side; Euryalida have arms that coil vertically and are often repeatedly branched.' },
+          { id: 'ech_paxillosida', contrastNote: 'Brittle stars have slender arms sharply separated from the central disc; sea stars have arms broadly continuous with the disc.' }
+        ]
+      },
+      {
+        id: 'ech_euryalida',
+        scientificName: 'Euryalida',
+        commonName: 'Basket Stars',
+        subphylum: 'Eleutherozoa',
+        class: 'Ophiuroidea',
+        order: 'Euryalida',
+        iNatTaxonName: 'Euryalida',
+        clues: [
+          'Ophiuroid with a distinct central disc and flexible arms adapted for suspension feeding.',
+          'Arms lack typical brittle star scales and are instead covered in thick, leathery skin.',
+          'Arm joints allow vertical coiling and curling rather than strictly horizontal bending.',
+          'In most genera, the five primary arms bifurcate repeatedly into a dense branching basket.'
+        ],
+        keyTrait: 'Skin-covered ophiuroids whose arms coil vertically and typically branch repeatedly for suspension feeding.',
+        lookalikeIds: [
+          { id: 'ech_ophiurida', contrastNote: 'Euryalida have skin-covered, vertically coiling (often branching) arms; Ophiurida have plated, unbranched arms.' },
+          { id: 'ech_comatulida', contrastNote: 'Basket stars branch dichotomously from a flat central disc without feathery pinnules; feather stars have pinnulate arms and aboral cirri.' }
+        ]
+      },
+
+      // ECHINOIDEA (Sea Urchins, Sand Dollars, Heart Urchins)
+      {
+        id: 'ech_cidaroida',
+        scientificName: 'Cidaroida',
+        commonName: 'Pencil Urchins',
+        subphylum: 'Eleutherozoa',
+        class: 'Echinoidea',
+        order: 'Cidaroida',
+        iNatTaxonName: 'Cidaroida',
+        clues: [
+          'Globose, radially symmetrical (regular) echinoid with an Aristotle\'s lantern chewing apparatus.',
+          'Anus sits centrally on the aboral surface inside the apical system.',
+          'Each interambulacral plate bears one very large, widely spaced primary tubercle.',
+          'Primary spines are thick, blunt, club- or pencil-shaped and often overgrown with algae or epibionts.'
+        ],
+        keyTrait: 'Regular urchins with one massive primary spine per interambulacral plate (thick pencil-like spines) and no gills.',
+        lookalikeIds: [
+          { id: 'ech_camarodonta', contrastNote: 'Cidaroida have thick, widely spaced primary spines lacking living epidermis; Camarodonta have denser, typically sharper spines covered in living skin.' }
+        ]
+      },
+      {
+        id: 'ech_camarodonta',
+        scientificName: 'Camarodonta',
+        commonName: 'Regular Sea Urchins',
+        subphylum: 'Eleutherozoa',
+        class: 'Echinoidea',
+        order: 'Camarodonta',
+        iNatTaxonName: 'Camarodonta',
+        clues: [
+          'Hemispherical, pentaradially symmetrical (regular) echinoid with a rigid fused calcite test.',
+          'Mouth faces down with a well-developed Aristotle\'s lantern; anus is centered on top.',
+          'Spines are slender, pointed, numerous, and covered by a thin living epidermis.',
+          'Test displays compound ambulacral plates and prominent notched gill slits around the peristome.'
+        ],
+        keyTrait: 'Typical hemispherical regular urchins with numerous slender spines, keeled lantern teeth, and peristomial gill slits.',
+        lookalikeIds: [
+          { id: 'ech_cidaroida', contrastNote: 'Camarodonta have denser, slender spines with living skin and gill slits; Cidaroida have thick, blunt pencil spines and lack gill slits.' },
+          { id: 'ech_clypeasteroida', contrastNote: 'Camarodonta are tall and radially symmetrical with a top-centered anus; Clypeasteroida are flattened with a shifted anus.' }
+        ]
+      },
+      {
+        id: 'ech_clypeasteroida',
+        scientificName: 'Clypeasteroida',
+        commonName: 'Sand Dollars & Sea Biscuits',
+        subphylum: 'Eleutherozoa',
+        class: 'Echinoidea',
+        order: 'Clypeasteroida',
+        iNatTaxonName: 'Clypeasteroida',
+        clues: [
+          'Irregular echinoid with a flattened, disc-shaped or low-domed test adapted for shallow burrowing.',
+          'Covered in a dense coat of tiny, fine, velvety spines.',
+          'Aboral surface displays a prominent five-petaloid pattern of respiratory tube feet.',
+          'Retains a flattened Aristotle\'s lantern; the anus is shifted posteriorly away from the center.'
+        ],
+        keyTrait: 'Flattened irregular echinoids with petaloid ambulacra, dense tiny spines, a posterior anus, and a retained lantern.',
+        lookalikeIds: [
+          { id: 'ech_spatangoida', contrastNote: 'Clypeasteroida are strongly flattened and retain an Aristotle\'s lantern; Spatangoida are plump/heart-shaped and lack a lantern.' },
+          { id: 'ech_camarodonta', contrastNote: 'Sand dollars are flattened with petaloid ambulacra and microscopic spines; regular urchins are spherical with long spines.' }
+        ]
+      },
+      {
+        id: 'ech_spatangoida',
+        scientificName: 'Spatangoida',
+        commonName: 'Heart Urchins',
+        subphylum: 'Eleutherozoa',
+        class: 'Echinoidea',
+        order: 'Spatangoida',
+        iNatTaxonName: 'Spatangoida',
+        clues: [
+          'Bilaterally symmetrical, inflated irregular echinoid with a heart- or egg-shaped test.',
+          'Covered in fine, hair-like burrowing spines arranged in directional tufts.',
+          'Completely lacks an Aristotle\'s lantern chewing apparatus as an adult.',
+          'Mouth is shifted anteriorly on the underside; anus sits posteriorly on the rear margin.'
+        ],
+        keyTrait: 'Plump, bilaterally symmetrical heart-shaped echinoids lacking an Aristotle\'s lantern, with anteriorly shifted mouth.',
+        lookalikeIds: [
+          { id: 'ech_clypeasteroida', contrastNote: 'Spatangoida are plump/heart-shaped with no Aristotle\'s lantern; Clypeasteroida are flattened discs that retain a lantern.' }
+        ]
+      },
+
+      // HOLOTHUROIDEA (Sea Cucumbers)
+      {
+        id: 'ech_dendrochirotida',
+        scientificName: 'Dendrochirotida',
+        commonName: 'Suspension-feeding Sea Cucumbers',
+        subphylum: 'Eleutherozoa',
+        class: 'Holothuroidea',
+        order: 'Dendrochirotida',
+        iNatTaxonName: 'Dendrochirotida',
+        clues: [
+          'Elongated, soft-bodied echinoderm lying on its side with reduced microscopic ossicles.',
+          'Possesses branching internal respiratory trees opening into the cloaca.',
+          'Well-developed oral introvert controlled by strong retractor muscles.',
+          'Oral tentacles are richly branched and tree-like (dendritic) for suspension feeding.'
+        ],
+        keyTrait: 'Sea cucumbers with richly branched dendritic oral tentacles, retractor muscles, and internal respiratory trees.',
+        lookalikeIds: [
+          { id: 'ech_holothuriida', contrastNote: 'Dendrochirotida have tree-like branching tentacles and retractor muscles; Holothuriida have flat shield-shaped (peltate) tentacles and lack retractor muscles.' }
+        ]
+      },
+      {
+        id: 'ech_holothuriida',
+        scientificName: 'Holothuriida',
+        commonName: 'Deposit-feeding Sea Cucumbers',
+        subphylum: 'Eleutherozoa',
+        class: 'Holothuroidea',
+        order: 'Holothuriida',
+        iNatTaxonName: 'Holothuriida',
+        clues: [
+          'Elongated, thick-walled, leathery sea cucumber resting on a flattened ventral sole.',
+          'Lacks pharyngeal retractor muscles; possesses paired respiratory trees.',
+          'Ventral surface bears abundant suckered tube feet for crawling on reef or sediment.',
+          'Oral tentacles are flattened, stubby, and shield-shaped (peltate) for scooping sediment.'
+        ],
+        keyTrait: 'Thick-walled sea cucumbers with shield-shaped (peltate) oral tentacles and no retractor muscles.',
+        lookalikeIds: [
+          { id: 'ech_dendrochirotida', contrastNote: 'Holothuriida have peltate shield-like tentacles for deposit feeding; Dendrochirotida have bushy dendritic tentacles for suspension feeding.' }
+        ]
+      },
+
+      // CRINOIDEA (Feather Stars)
+      {
+        id: 'ech_comatulida',
+        scientificName: 'Comatulida',
+        commonName: 'Feather Stars',
+        subphylum: 'Pelmatozoa',
+        class: 'Crinoidea',
+        order: 'Comatulida',
+        iNatTaxonName: 'Comatulida',
+        clues: [
+          'Mouth and anus both open upward on the oral surface of a compact cup-like calyx.',
+          'Five (or more) branched arms bear dense lateral rows of fine feathery side-branches (pinnules).',
+          'Open ciliated ambulacral grooves run along the upper face of the arms to capture plankton.',
+          'Adults detach from their larval stalk and cling to substrate with jointed aboral cirri.'
+        ],
+        keyTrait: 'Stalkless crinoids with upward-facing mouth, feathery pinnulate arms, and grasping aboral cirri.',
+        lookalikeIds: [
+          { id: 'ech_euryalida', contrastNote: 'Feather stars have feathery pinnulate arms and aboral cirri with an upward-facing mouth; basket stars lack pinnules and have a downward-facing mouth.' }
+        ]
       }
     ];
 
@@ -3175,11 +3403,185 @@ const RANK_COMMON_NAMES = {
           'Mouth sits centrally at the apex surrounded by five spiracles.'
         ],
         keyTrait: 'Bud-shaped theca with five petaloid ambulacra and internal hydrospires.',
+        lookalikeIds: [
+          { id: 'ech_paleo_rhombifera', contrastNote: 'Blastoids have compact bud-shaped thecae with five neat petaloid ambulacra; rhombiferans have irregular sac-like thecae with diamond-shaped pore rhombs.' }
+        ]
+      },
+      {
+        id: 'ech_paleo_rhombifera',
+        scientificName: 'Rhombifera',
+        commonName: 'Rhombiferan Cystoids',
+        subphylum: 'Pelmatozoa',
+        class: 'Cystoidea',
+        order: 'Rhombifera',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Ordovician to Devonian',
+        fossilImageUrl: '',
+        fossilImageCredit: 'Wikimedia Commons',
+        clues: [
+          'Stalked Paleozoic echinoderm with a globular, ovoid, or sac-like plated theca.',
+          'Lacks the long, heavily branched arms of crinoids, bearing simpler brachioles instead.',
+          'Pentameral symmetry is often irregular or imperfectly expressed across the theca.',
+          'Thecal plates are perforated by distinctive diamond-shaped respiratory pore clusters (pectinirhombs).'
+        ],
+        keyTrait: 'Stalked globular cystoids bearing diamond-shaped respiratory pore clusters (pectinirhombs) across adjacent plates.',
+        lookalikeIds: [
+          { id: 'ech_paleo_blastoidea', contrastNote: 'Rhombiferans are identified by diamond-shaped pore rhombs on irregular plates; blastoids have strict five-fold bud symmetry with internal hydrospires.' }
+        ]
+      },
+      {
+        id: 'ech_paleo_edrioasteroidea',
+        scientificName: 'Edrioasteroidea',
+        commonName: 'Edrioasteroids',
+        subphylum: 'Pelmatozoa',
+        class: 'Edrioasteroidea',
+        order: 'Edrioasteroidea',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Cambrian to Permian',
+        fossilImageUrl: '',
+        fossilImageCredit: 'Wikimedia Commons',
+        clues: [
+          'Small, disc- or cushion-shaped sessile echinoderm cemented directly to hard substrates.',
+          'Completely lacks a stalk, arms, or brachioles.',
+          'Upper plated surface displays five distinct, often curved or S-shaped ambulacra.',
+          'Central mouth sits at the junction of the five ambulacral food grooves.'
+        ],
+        keyTrait: 'Stalkless, disc-shaped encrusting echinoderms with five straight or curved ambulacra on the upper face.',
+        lookalikeIds: []
+      },
+      {
+        id: 'ech_paleo_helicoplacoidea',
+        scientificName: 'Helicoplacoidea',
+        commonName: 'Helicoplacoids',
+        subphylum: 'Pelmatozoa',
+        class: 'Helicoplacoidea',
+        order: 'Helicoplacoidea',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Early Cambrian',
+        fossilImageUrl: '',
+        fossilImageCredit: 'Wikimedia Commons',
+        clues: [
+          'Early Cambrian, spindle- or pear-shaped echinoderm with a flexible plated test.',
+          'Completely lacks pentaradial symmetry, arms, and a stalk.',
+          'Armor consists of overlapping ossicle plates arranged in a tight helical spiral.',
+          'Single spiral ambulacral groove winds along the side of the body.'
+        ],
+        keyTrait: 'Spindle-shaped Cambrian echinoderms with helically spiraled body plates and no pentaradial symmetry.',
+        lookalikeIds: []
+      },
+      {
+        id: 'ech_paleo_stylophora',
+        scientificName: 'Stylophora',
+        commonName: 'Stylophorans (Carpoids)',
+        subphylum: 'Eleutherozoa',
+        class: 'Stylophora',
+        order: 'Stylophora',
+        isCore: true,
+        isExtinct: true,
+        geologicRange: 'Cambrian to Carboniferous',
+        fossilImageUrl: '',
+        fossilImageCredit: 'Wikimedia Commons',
+        clues: [
+          'Bizarre, strongly asymmetrical Paleozoic echinoderm lacking radial symmetry.',
+          'Body comprises a flattened, boot- or leaf-shaped plated theca resting on the seafloor.',
+          'A single jointed, tapering appendage (aulacophore) extends from one end of the theca.',
+          'Thecal plates are smooth or ridged with no five-part ambulacral star.'
+        ],
+        keyTrait: 'Asymmetrical flattened theca bearing a single jointed appendage (aulacophore) and lacking radial symmetry.',
         lookalikeIds: []
       }
     ];
 
-    const ECHINODERM_CONTRAST_PAIRS = [];
+    const ECHINODERM_CONTRAST_PAIRS = [
+      {
+        idA: 'ech_paxillosida', idB: 'ech_forcipulatida',
+        prompt: 'Which combination separates Comb Sea Stars (Paxillosida) from Forcipulate Sea Stars (Forcipulatida)?',
+        options: [
+          { text: 'Pointed tube feet without suckers and no anus vs suckered tube feet and stalked forceps-like pedicellariae', correct: true },
+          { text: 'Five arms vs always ten or more arms', correct: false },
+          { text: 'Presence of a central disc vs absence of a disc', correct: false },
+          { text: 'Internal calcite skeleton vs chitinous exoskeleton', correct: false }
+        ],
+        explanation: 'Paxillosida burrow in soft sediment with pointed, suckerless tube feet and lack an anus. Forcipulatida bear suckered tube feet (often in 4 rows), an anus, and stalked three-ossicle forceps-like pedicellariae.',
+        rows: [
+          ['Tube feet', 'Pointed, no terminal suckers', 'Terminal suction discs (often 4 rows)'],
+          ['Anus', 'Absent', 'Present aborally'],
+          ['Marginal plates', 'Prominent, block-like', 'Inconspicuous or reduced'],
+          ['Pedicellariae', 'Simple or absent', 'Stalked, forceps-like (3 ossicles)']
+        ]
+      },
+      {
+        idA: 'ech_ophiurida', idB: 'ech_paxillosida',
+        prompt: 'What skeletal feature immediately separates a Brittle Star (Ophiurida) from a Sea Star (Paxillosida)?',
+        options: [
+          { text: 'Slender arms sharply demarcated from the central disc with closed ambulacral grooves', correct: true },
+          { text: 'Presence of five-fold radial symmetry', correct: false },
+          { text: 'Ability to regenerate lost arms', correct: false },
+          { text: 'Marine benthic lifestyle', correct: false }
+        ],
+        explanation: 'Brittle stars have slender, articulated arms sharply set off from a distinct central disc and closed ambulacral grooves. Sea stars have arms that merge broadly into the central disc.',
+        rows: [
+          ['Arm-disc junction', 'Sharply demarcated', 'Broadly continuous'],
+          ['Ambulacral groove', 'Closed internally', 'Open ventrally'],
+          ['Anus', 'Absent', 'Absent (in Paxillosida)'],
+          ['Locomotion', 'Sinuous arm rowing', 'Tube-foot stepping']
+        ]
+      },
+      {
+        idA: 'ech_camarodonta', idB: 'ech_clypeasteroida',
+        prompt: 'What separates Regular Sea Urchins (Camarodonta) from Sand Dollars (Clypeasteroida)?',
+        options: [
+          { text: 'Hemispherical radial test with top-centered anus vs flattened test with posterior anus and petaloid ambulacra', correct: true },
+          { text: 'Presence of an Aristotle\'s lantern vs complete absence of a lantern', correct: false },
+          { text: 'Fused calcite test vs soft leathery skin', correct: false },
+          { text: 'Presence of spines vs smooth naked test', correct: false }
+        ],
+        explanation: 'Both retain an Aristotle\'s lantern, but Camarodonta are hemispherical with long spines and a centered aboral anus, while Clypeasteroida are flattened with dense tiny spines, petaloid ambulacra, and a posteriorly shifted anus.',
+        rows: [
+          ['Test shape', 'Hemispherical, tall', 'Flattened disc or low dome'],
+          ['Spines', 'Slender, long, living skin', 'Minute, velvety, dense'],
+          ['Anus position', 'Centered aborally', 'Shifted posteriorly'],
+          ['Aristotle\'s lantern', 'Present (upright)', 'Present (flattened)']
+        ]
+      },
+      {
+        idA: 'ech_clypeasteroida', idB: 'ech_spatangoida',
+        prompt: 'Which diagnostic trait cleanly separates Sand Dollars (Clypeasteroida) from Heart Urchins (Spatangoida)?',
+        options: [
+          { text: 'Clypeasteroida retain an Aristotle\'s lantern and are flattened; Spatangoida lack a lantern and are inflated/heart-shaped', correct: true },
+          { text: 'Spatangoida are radially symmetrical while Clypeasteroida are bilateral', correct: false },
+          { text: 'Clypeasteroida lack spines completely', correct: false },
+          { text: 'Spatangoida possess five branching arms', correct: false }
+        ],
+        explanation: 'Both are irregular burrowing echinoids, but heart urchins lose the Aristotle\'s lantern as adults and have an inflated heart-shaped test, whereas sand dollars are flattened discs that keep a modified lantern.',
+        rows: [
+          ['Aristotle\'s lantern', 'Retained (flattened)', 'Absent in adults'],
+          ['Test profile', 'Strongly flattened disc', 'Inflated, heart- or egg-shaped'],
+          ['Mouth position', 'Central underside', 'Shifted anteriorly'],
+          ['Spine covering', 'Uniform short velvety coat', 'Directional hair-like tufts']
+        ]
+      },
+      {
+        idA: 'ech_dendrochirotida', idB: 'ech_holothuriida',
+        prompt: 'How do you distinguish Dendrochirotida from Holothuriida sea cucumbers?',
+        options: [
+          { text: 'Tree-like branching tentacles and retractor muscles vs shield-shaped (peltate) tentacles and no retractor muscles', correct: true },
+          { text: 'Presence of internal respiratory trees vs absence of respiratory trees', correct: false },
+          { text: 'Soft elongated body vs rigid fused calcite test', correct: false },
+          { text: 'Presence of pentaradial arms vs armless body', correct: false }
+        ],
+        explanation: 'Dendrochirotida suspension-feed using richly branched dendritic tentacles pulled inward by retractor muscles. Holothuriida deposit-feed with flat shield-shaped (peltate) tentacles and lack retractor muscles.',
+        rows: [
+          ['Oral tentacles', 'Branching, tree-like (dendritic)', 'Flat, shield-shaped (peltate)'],
+          ['Retractor muscles', 'Present', 'Absent'],
+          ['Feeding mode', 'Suspension feeding', 'Deposit feeding'],
+          ['Body wall', 'Variably flexible', 'Thick, leathery']
+        ]
+      }
+    ];
 
     const PHYLUM_STORAGE_KEY = 'key_lab_active_phylum_v1';
     let activePhylum = localStorage.getItem(PHYLUM_STORAGE_KEY) || 'Arthropoda';
@@ -3200,7 +3602,7 @@ const RANK_COMMON_NAMES = {
       },
       Echinodermata: {
         label: 'Echinodermata',
-        subtitle: 'Phylum Echinodermata • Extant & Paleo',
+        subtitle: 'Phylum Echinodermata • 12 Extant & 5 Paleo Taxa',
         taxa: ECHINODERM_TAXA,
         paleoTaxa: ECHINODERM_PALEO_TAXA,
         contrastPairs: ECHINODERM_CONTRAST_PAIRS,
