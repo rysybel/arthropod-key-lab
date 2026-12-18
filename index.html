@@ -728,12 +728,12 @@ const INAT_TAXON_IDS = {
         order: 'Schizomida',
         iNatTaxonName: 'Schizomida',
         clues: [
-          'Small, pale to brownish arachnids lacking antennae and wings, with four pairs of legs.',
+          'Small, pale to brownish arachnids in clade Uropygi (sister to Thelyphonida), with four pairs of legs.',
           'Carapace is divided into three plates (propeltidium, mesopeltidium, metapeltidium).',
           'First pair of legs is elongated and used as sensory feelers; pedipalps are raptorial.',
-          'Abdomen ends in a very short flagellum (3–4 segments in females, bulbous in males).'
+          'Abdomen ends in a very short flagellum (3 to 4 segments in females, bulbous in males).'
         ],
-        keyTrait: 'Divided carapace, whip-like sensory first legs, raptorial pedipalps, and a short posterior flagellum.',
+        keyTrait: 'Member of clade Uropygi with a divided carapace, whip-like sensory first legs, raptorial pedipalps, and a short posterior flagellum.',
         lookalikeIds: [
           { id: 'thelyphonida', contrastNote: 'Schizomida are much smaller with a short flagellum and a divided carapace; Thelyphonida are larger with a long multi-segmented whip tail.' },
           { id: 'amblypygi', contrastNote: 'Amblypygi have no tail or flagellum and are strongly flattened.' }
@@ -767,12 +767,12 @@ const INAT_TAXON_IDS = {
         order: 'Thelyphonida',
         iNatTaxonName: 'Thelyphonida',
         clues: [
-          'Medium to large dark arachnids with no antennae, wings, or venom glands.',
+          'Medium to large dark arachnids in clade Uropygi (sister to Schizomida), with no antennae, wings, or venom glands.',
           'Pedipalps are massive, heavy, spiny raptorial pincers held in front of the body.',
           'First pair of legs is thin, long, and antenniform, used strictly for sensing.',
           'Abdomen ends in a long, slender, multi-segmented whip-like flagellum; sprays acetic acid in defense.'
         ],
-        keyTrait: 'Heavy spiny pedipalps, sensory whip-like first legs, and a long multi-segmented whip tail (no stinger).',
+        keyTrait: 'Member of clade Uropygi with heavy spiny pedipalps, sensory whip-like first legs, and a long multi-segmented whip tail (no stinger).',
         lookalikeIds: [
           { id: 'scorpiones', contrastNote: 'Thelyphonida have a thin non-stinging whip tail and spray vinegar-smelling acid; Scorpiones have a thick metasoma ending in a venomous stinger.' },
           { id: 'amblypygi', contrastNote: 'Amblypygi lack any tail or flagellum.' }
@@ -3050,6 +3050,7 @@ const SCOPE_STORAGE_KEY = 'arthropod_scope_v1';
         const key = o.order.toLowerCase();
         if (seen.has(key)) return;
         seen.add(key);
+	if (activePhylum === 'Arthropoda' && key === 'uropygi') return;
         const customTrait = o.keyTrait || (data.extraOrderTraits && data.extraOrderTraits[o.order]) || '';
         merged.push({
           id: `order_${key.replace(/[^a-z0-9]+/g, '_')}`,
